@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "human",
+  "frameSize": 32,
+  "stridePixels": 32,
+  "idle": {
+    "file": "idle.png",
+    "orientations": [
+      "south",
+      "south-east",
+      "east",
+      "north-east",
+      "north",
+      "north-west",
+      "west",
+      "south-west"
+    ],
+    "feet": [
+      30,
+      31,
+      31,
+      30,
+      30,
+      30,
+      31,
+      31
+    ]
+  },
+  "walk": {
+    "east": {
+      "file": "walk-east.png",
+      "frames": 8,
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "feet": 31
+    },
+    "west": {
+      "file": "walk-west.png",
+      "frames": 8,
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "feet": 31
+    },
+    "north": {
+      "file": "walk-north.png",
+      "frames": 8,
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "feet": 32
+    },
+    "south": {
+      "file": "walk-south.png",
+      "frames": 8,
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "feet": 32
+    }
+  }
+}

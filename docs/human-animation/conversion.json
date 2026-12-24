@@ -1,0 +1,389 @@
+{
+  "source": "/home/user/Bureau/Villaze-sources/characters",
+  "sha256": {
+    "Small_human_industrial_c-Idle.zip": "2671bea16ae34a62d8a5fcac9a61ad32635e8409f36ecae3a1d44263acc8bbdb",
+    "Idle_v3_walking_east.gif": "604d2c38c9fc0c79230e67f3ddd3dec5655e865f9500039ba7fe64e6a89c05ef",
+    "Idle_v3_walking_north.gif": "fc0c6659d4646e428ec4e33e2c1cc9779d51a07e7f9d3092a3fb7663b32f5340",
+    "Idle_v3_walking_south.gif": "900f2aa5baa7feb64bda0677b3af16c387ff66ec0938a668d100b43e40662d06"
+  },
+  "analysis": {
+    "east": {
+      "canvas": [
+        44,
+        44
+      ],
+      "frames": 8,
+      "details": [
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        }
+      ]
+    },
+    "north": {
+      "canvas": [
+        44,
+        44
+      ],
+      "frames": 8,
+      "details": [
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        }
+      ]
+    },
+    "south": {
+      "canvas": [
+        44,
+        44
+      ],
+      "frames": 8,
+      "details": [
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        },
+        {
+          "durationMs": 200,
+          "disposal": 2,
+          "extent": [
+            0,
+            0,
+            44,
+            44
+          ]
+        }
+      ]
+    }
+  },
+  "transform": {
+    "crop": [
+      6,
+      6,
+      38,
+      38
+    ],
+    "scale": 1
+  },
+  "idleFeet": [
+    30,
+    31,
+    31,
+    30,
+    30,
+    30,
+    31,
+    31
+  ],
+  "profile": {
+    "version": 1,
+    "id": "human",
+    "frameSize": 32,
+    "stridePixels": 32,
+    "idle": {
+      "file": "idle.png",
+      "orientations": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "feet": [
+        30,
+        31,
+        31,
+        30,
+        30,
+        30,
+        31,
+        31
+      ]
+    },
+    "walk": {
+      "east": {
+        "file": "walk-east.png",
+        "frames": 8,
+        "durationsMs": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "feet": 31
+      },
+      "west": {
+        "file": "walk-west.png",
+        "frames": 8,
+        "durationsMs": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "feet": 31
+      },
+      "north": {
+        "file": "walk-north.png",
+        "frames": 8,
+        "durationsMs": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "feet": 32
+      },
+      "south": {
+        "file": "walk-south.png",
+        "frames": 8,
+        "durationsMs": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "feet": 32
+      }
+    }
+  },
+  "sourcesUnchanged": true
+}

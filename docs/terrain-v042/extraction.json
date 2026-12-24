@@ -1,0 +1,95 @@
+{
+  "source": "/home/user/Bureau/Villaze-sources/terrain.png",
+  "sha256": "20e1d5e504236782e868ae423afa6f387e8a65694525ca2c2468ad061a0f579e",
+  "format": "PNG RGBA 256x256",
+  "textures": [
+    {
+      "file": "grass-main.png",
+      "row": 1,
+      "column": 1,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-variant.png",
+      "row": 1,
+      "column": 2,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-dense.png",
+      "row": 1,
+      "column": 3,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-green.png",
+      "row": 1,
+      "column": 4,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-clearing.png",
+      "row": 1,
+      "column": 5,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-wet.png",
+      "row": 2,
+      "column": 4,
+      "interior": [
+        6,
+        6,
+        26,
+        25
+      ]
+    },
+    {
+      "file": "grass-glowing.png",
+      "row": 1,
+      "column": 6,
+      "interior": [
+        5,
+        5,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "grass-flowers.png",
+      "row": 1,
+      "column": 7,
+      "interior": [
+        5,
+        5,
+        27,
+        25
+      ]
+    }
+  ]
+}

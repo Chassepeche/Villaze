@@ -1,0 +1,13 @@
+{
+  "humans": 100,
+  "sprites": 100,
+  "views": 100,
+  "sameSprites": true,
+  "textures": 1,
+  "frames": 8,
+  "animations": 4,
+  "medianFrameMs": 106,
+  "p95FrameMs": 142.5,
+  "medianUpdateMs": 2.300000011920929,
+  "p95UpdateMs": 5.100000023841858
+}

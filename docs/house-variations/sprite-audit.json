@@ -1,0 +1,194 @@
+[
+  {
+    "file": "public/assets/buildings/house-1.png",
+    "sha256": "bac29402b924747b17f4d2b6ec82a1093eb836103b03b41fc7ee18385c04c117",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1544,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-10.png",
+    "sha256": "1dd2d0f8d3c5d06d2493ea864d4e835fcb723583d9a36a7a2b029ed61b90e32f",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1968,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-11.png",
+    "sha256": "1707eb87e5ff212a5a8679d3afbb3447252a2f1a6474c66e50d229cda1c2652c",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1741,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-12.png",
+    "sha256": "efe31fc34a1e4da9aa22621e027d05273b94ee5f357ec36e511dc25d15afd405",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1755,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-13.png",
+    "sha256": "8faeefd532daf6df23bcceae20e54e657acf8acdfd86b538d008291328b334aa",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1724,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-14.png",
+    "sha256": "18a59fd2ccf1a06b9aff8446b8fe4ea0a49cd81d8d3179e78b2d6dd41331497c",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1714,
+    "opaqueBorderPixels": 2,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-15.png",
+    "sha256": "942332faea58d1327500f2476fba8013d10af2dfe23c7173bab6f8742b559920",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1876,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-2.png",
+    "sha256": "4db29be37fc49f726fb14717ddf9b4c35bf3512a0b8990ff05bea6d21bafe5f2",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 2018,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-3.png",
+    "sha256": "4583255346b8bba708131b07183f1272f67d99540d7a5da16fa0fdf963981821",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1701,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-4.png",
+    "sha256": "6b36251bc351005f7d0462597773d8ae41abdbad9a70f7bea8a6e117dbf9ac9e",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1748,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-5.png",
+    "sha256": "ca2c78ac7113d046e2b5c498cb9d618101212cd9111d728b417b723b83a73755",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1618,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-6.png",
+    "sha256": "bd05a38b2ebef920a12f913db66b5215d3c5b53aef6525fc6fce001bcaedfe64",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1743,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-7.png",
+    "sha256": "10672a087ed73ee28de3f8fb56b5e077fee982a10c6a92887e9e0d40d0883698",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1786,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-8.png",
+    "sha256": "00ae48bdcfe734457f1571022ea0308d0c45863668db7db831268871aee9f161",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1611,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house-9.png",
+    "sha256": "ce5bbe8966c2e25667316177b23514c6a64d95b6cfeddf12aa0e2e4d84bb67c1",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1676,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  },
+  {
+    "file": "public/assets/buildings/house.png",
+    "sha256": "238f66be78b18c802625cca7c31c9c987bf43434199936fa20e80946ba00f7e8",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "transparentPixels": 1421,
+    "opaqueBorderPixels": 0,
+    "modified": false
+  }
+]

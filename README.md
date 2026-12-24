@@ -1,4 +1,4 @@
-# Villaze — V0.3.2
+# Villaze — V0.4.3
 
 Jeu de gestion agricole et logistique sur navigateur : Phaser, TypeScript, Vite et LocalStorage. Aucun backend.
 
@@ -13,64 +13,126 @@ npm run dev
 
 Ouvrir l’adresse locale affichée par Vite, généralement http://localhost:5173.
 
-## Jouer
+## Interface nocturne V0.4.3
 
-Déplacer la caméra avec les flèches ou en glissant sur la carte. La molette zoome progressivement de 0,2× à 3× autour du curseur. L’ancrage est limité par les bords de la carte. L’interface conserve sa taille. Choisir une construction puis cliquer sur la grille : aperçu vert si valide, rouge sinon. Annuler avec Échap ou le bouton Annuler. Cliquer sur un bâtiment, un gisement ou un travailleur pour consulter ses actions ou son activité.
+Thème sombre permanent : fond extérieur bleu nuit `#091729`, panneaux industriels à angles droits, boutons en relief, sélection cyan et couleurs cohérentes pour l’or, le blé et le fer. Le HUD conserve des colonnes et des éléments DOM stables lorsque les quantités changent. Les coûts manquants sont signalés en rouge ; les outils restent sélectionnables pour préparer un placement. Réinitialiser ouvre une confirmation sombre, annulable avec Échap ou « Conserver la partie ».
+
+La palette est centralisée dans les variables CSS de `src/style.css` ; Phaser y lit ses couleurs d’interface. Pixelify Sans est embarquée via `@fontsource/pixelify-sans` (graisses 400, 600 et 700), sans requête vers Google Fonts. Les descriptions utilisent 16 px, les aides et coûts 15 px, les boutons 17 px, les compteurs 18 px, les titres 21 px et le logo 28 px.
+
+Le zoom reste compris entre 0,2× et 3×. Chaque axe se centre automatiquement quand la carte tient dans la vue ; les autres restent contraints au monde, avec maintien du zoom sous le curseur lorsque les limites le permettent. Le redimensionnement préserve le centre de vue puis recalcule les contraintes. La grille reste masquée par défaut et conserve les préférences explicites ; son tracé actif est plus discret.
+
+Aucun changement des textures, de la génération du terrain, des assets PNG existants ou des mécaniques du jeu. Captures et contrôles aux résolutions 1366 × 768, 1920 × 1080 et 2560 × 1440 dans [le rapport V0.4.3](REPORT_V0.4.3.md).
+
+## Apparences des maisons
+
+Chaque maison choisit une apparence parmi les PNG 64 × 64 disponibles (`house.png`, `house-1.png`… actuellement 16 variantes), avec des chances égales. Le choix reste fixe et est sauvegardé ; les anciennes maisons sont migrées de façon déterministe. Une texture manquante utilise un repli sans effacer le choix initial. Le coût de 40 or, la capacité de 4 habitants et le hasard du gameplay restent inchangés.
+
+Pour ajouter une variante, déposer le prochain `house-N.png` dans `public/assets/buildings/` puis recharger en développement ou reconstruire en production. Voir [ASSETS.md](ASSETS.md) pour le contrat et [la galerie de contrôle](docs/house-variations/gallery-zoom-2.png).
+
+## Terrain naturel V0.4.2
+
+Prairie nocturne bleu nuit : huit textures PixelLab extraites localement, sans bordures, avec zones denses, clairières, poches humides et rares fleurs ou végétaux lumineux. Quatre champs de Value Noise multi-échelle indépendants sont dérivés de la seed sauvegardée. La couverture cible est de 45 / 20 / 15 / 8 / 7 / 4 / 0,7 / 0,3 %, sans effet sur la simulation.
+
+Les transitions choisissent des pixels des textures originales avec un dithering déterministe. Aucun flou, animation ou calcul de bruit pendant les frames. Le terrain est précalculé dans 16 blocs de 32 × 32 cases au maximum, en nearest-neighbor. Les sauvegardes existantes bénéficient du nouveau rendu sans migration supplémentaire (schéma 5 conservé). Gisements, économie, trajets et logistique restent indépendants.
+
+Les réglages et le catalogue sont dans `src/game/terrain-catalog.ts`, la génération dans `terrain.ts`, la composition des pixels dans `terrain-raster.ts` et l’intégration Phaser dans `asset-renderer.ts`. Les anciens PNG restent disponibles comme replis. Voir [ASSETS.md](ASSETS.md) et le [rapport V0.4.2](REPORT_V0.4.2.md), avec captures et mesures.
+
+## Commandes de jeu
+
+La carte mesure 100 × 100 cases de 32 pixels. Déplacer la caméra avec les flèches ou par glissement ; pendant la construction, utiliser le bouton droit. La molette zoome de 0,2× à 3× autour du curseur, sans agrandir l’interface. Cliquer sur un bâtiment, gisement, convoyeur ou travailleur pour consulter ses actions. Le quadrillage est masqué par défaut ; toute préférence explicitement enregistrée est conservée. Un placement le rend temporairement visible. Échap ou Annuler quitte un outil. Les entrepôts conservent leur numéro et leurs coordonnées dans les listes de destinations.
+
+Pour les convoyeurs : choisir l’outil, maintenir le bouton gauche, tracer puis relâcher pour construire. Les cases intermédiaires sont complétées automatiquement, même lors d’un déplacement rapide. Revenir sur le tracé le raccourcit. Les flèches indiquent la sortie, le coût total s’affiche avant validation, le vert et le rouge indiquent la validité. Un tracé invalide ou trop cher n’entraîne aucune dépense. Échap ou sortir du canevas annule un tracé en cours. Une jonction conserve la sortie du convoyeur déjà présent. Pour fermer une boucle, tracer les segments puis raccorder le dernier au premier par un second tracé. R tourne l’orientation du bras à construire et celle d’un convoyeur isolé ; une ligne suit son tracé.
+
+## Début de partie et économie conservée
 
 Une nouvelle partie commence avec un robot, aucun humain, un hôtel de ville, 200 or, 4 blés et aucun fer. Construire un champ puis y affecter le robot permet d’obtenir le premier recrutement en environ deux minutes. Le capital initial permet de construire sans attendre d’impôts. Les robots ne mangent pas, ne paient pas d’impôts et n’utilisent pas de logement humain. Les humains ont les mêmes capacités de travail et nécessitent nourriture et logement.
 
-Tous les recrutements normaux créent des humains pour 12 blés fixes, à condition d’avoir une place libre et aucune pénurie en cours. Les règles manuelles et automatiques sont identiques. Une maison ajoute quatre places. Les prix de construction restent constants, quel que soit le nombre déjà construit.
+Les recrutements manuels et automatiques créent des humains pour 12 blés fixes, à condition d’avoir une place libre et aucun humain affamé. Seul le blé non réservé de l’hôtel de ville peut financer le recrutement. Une maison ajoute quatre places. Tous les coûts restent fixes, indépendamment de la population et du nombre de bâtiments.
 
-## Nourriture, famine et secours
+| Valeur existante | V0.3.2 → V0.4.0 |
+| --- | --- |
+| Maison / champ | 40 or / 25 or, inchangés |
+| Entrepôt | 50 or, capacité partagée 40, inchangés |
+| Foreuse | 100 or + 20 fer ; 1 fer/s ; stockage 20, inchangés |
+| Récolte manuelle | 1 blé / 8 s, deux travailleurs maximum, inchangés |
+| Extraction manuelle | 1 fer / 4 s, inchangée |
+| Impôts | 1 or / humain / 20 s, inchangés |
+| Recrutement / accueil automatique | 12 blés / 60 s, inchangés |
+| Nourriture / grâce de famine | 1 blé / humain / 30 s ; 90 s, désormais individuels et physiques |
+| Transport par travailleur | Jusqu’à 5 ressources par trajet, inchangé |
+| Secours à population totale nulle | Un robot gratuit après 60 s, inchangé |
 
-Les humains consomment un blé toutes les 30 secondes. Une pénurie à un repas bloque les recrutements et déclenche une grâce de 90 secondes. Si elle persiste : une première mort, puis au maximum une toutes les 30 secondes. Une réserve suffisante pour nourrir les humains restants arrête la famine et réinitialise la grâce. Le robot reste disponible pour reconstruire l’agriculture.
+Le temps de déplacement s’ajoute toujours au travail. Toutes les valeurs figurent dans `src/game/config.ts`.
 
-Les cargaisons des morts sont détruites et comptabilisées dans les pertes affichées ; elles ne sont jamais créditées à distance. Les affectations des morts disparaissent avec eux. À population totale nulle, l’hôtel de ville propose un robot gratuit après 60 secondes de simulation. Le délai et l’action se désactivent dès qu’un travailleur existe. Ce secours est distinct du recrutement humain payant.
+## Fer, machines et transport humain
 
-## Fer et logistique
+Cinq gisements infinis sont générés avec une seed sauvegardée. Distances de Manhattan depuis l’origine de l’hôtel de ville : 4–9, 10–20, 20–35, 35–55 et 55–95 cases. Ils sont libres et accessibles. Les anciennes cartes gardent leurs bâtiments et gisements ; deux emplacements supplémentaires sont recherchés sans déplacer les anciens. En cas d’occupation exceptionnelle d’une bande, la recherche s’étend aux autres cases accessibles.
 
-Trois gisements infinis sont générés pour chaque nouvelle partie à partir d’une seed sauvegardée. Distances de Manhattan à l’origine de l’hôtel de ville : 4–9, 20–35 et 55–95 cases. Ils doivent être libres et accessibles. La carte mesure 100 × 100 cases de 32 pixels. Les anciennes cartes gardent leurs bâtiments et gisements à leurs positions exactes.
+Affecter un mineur à un gisement pour extraire puis transporter le fer. Une foreuse se construit exclusivement sur un gisement ; elle remplace son exploitation manuelle et conserve les cargaisons déjà chargées. Elle produit sans travailleur, s’arrête à 20 fers et reprend après retrait. Jusqu’à quatre travailleurs transportent son minerai.
 
-Affecter un mineur au gisement : extraction de 1 fer en 4 secondes, puis transport physique. Une foreuse coûte 100 or et 20 fer et se construit exclusivement sur un gisement. L’extraction manuelle de la case s’arrête ; les cargaisons déjà chargées sont conservées. La foreuse extrait 1 fer/s sans travailleur, jusqu’à 20 en stockage interne. Elle reprend automatiquement après retrait. Jusqu’à quatre transporteurs peuvent lui être affectés, avec cinq ressources au maximum par trajet (départ dès qu’un stock est disponible).
+Une **moissonneuse** coûte **150 or et 50 fers**, s’installe sur un champ existant et produit **1 blé toutes les 2 secondes**, jusqu’à **20 blés**. Le champ reste sous la machine et ne produit plus manuellement. Les agriculteurs sont libérés sans perdre leurs cargaisons. Affecter des transporteurs ou utiliser un bras pour vider la machine ; elle reprend automatiquement après retrait. Sa suppression est autorisée seulement à stock vide et rend le champ exploitable. Aucun remboursement de moissonneuse n’est prévu.
 
-Un entrepôt coûte 50 or, occupe 2 × 2 cases et possède 40 places partagées entre blé et fer. Son contenu ne peut servir ni au recrutement, ni à la nourriture, ni à une construction tant qu’il n’est pas livré à l’hôtel de ville. Il n’a aucune production propre.
+Choisir une destination de livraison dans le panneau d’un champ, gisement ou machine : hôtel de ville ou entrepôt. Un changement s’applique aux prochaines cargaisons. Une désaffectation conserve la cargaison et sa destination engagée. Les livraisons attendent devant un entrepôt plein ; un dépôt partiel est possible. Les transporteurs affectés à un entrepôt évacuent son contenu vers l’hôtel de ville, alternent blé et fer et attendent lorsque le stock exportable est vide. Une destination inaccessible conserve la cargaison et signale le blocage.
 
-Le panneau d’un champ, gisement ou foreuse permet de choisir une destination : hôtel de ville ou entrepôt. Les cargaisons prennent leur destination au chargement ; les modifications s’appliquent aux cargaisons suivantes. Une désaffectation conserve la cargaison et sa livraison engagée. Un travailleur termine sa livraison avant de pouvoir être réaffecté. Les chargements en attente d’un entrepôt plein restent transportés ; un dépôt partiel est possible et le solde attend une place libre. Il faut donc conserver de la main-d’œuvre pour évacuer les stocks et éviter d’immobiliser tous les transporteurs devant un entrepôt plein.
+## Convoyeurs et bras mécaniques
 
-Affecter des transporteurs à l’entrepôt pour vider son contenu vers l’hôtel de ville. À vide ils attendent ; lorsque les deux ressources sont présentes, ils alternent leur préférence pour le blé et le fer. Les retraits sont successifs : une ressource retirée ne peut pas être prise deux fois. Aucun minerai ni blé n’est téléporté. Si un trajet n’est plus possible, le travailleur le signale et garde sa cargaison ; il réessaie lorsque l’accès est rétabli. La construction normale empêche de fermer le dernier accès d’un bâtiment.
+| Équipement | Construction | Suppression | Débit / capacité |
+| --- | --- | --- | --- |
+| Convoyeur | 2 fers par case | 1 fer remboursé, case vide exigée | 1 case/s ; 1 ressource par case |
+| Bras mécanique | 5 fers, 1 × 1 case | 3 fers remboursés, bras vide exigé | 1 transfert/s, cycle complet ; 1 ressource |
 
-Chaîne possible : foreuse → transporteur → entrepôt → transporteur → hôtel de ville. Le transport direct reste disponible. Les entrepôts livrent uniquement l’hôtel de ville.
+Les convoyeurs transportent un mélange de fer et de blé dans une seule direction. Ils sont franchissables par les travailleurs. Les virages, fusions et boucles sont possibles ; les croisements indépendants et séparations ne le sont pas. Les jonctions alternent entre les entrées disponibles. Une ligne sans sortie se remplit et s’arrête ; elle repart lorsque de la place se libère. Les déplacements sont simultanés : une boucle entièrement occupée peut tourner. Un convoyeur occupé doit être vidé par l’action explicite « Récupérer la ressource » avant suppression ; cette action affecte un travailleur disponible, qui la récupère physiquement puis la livre une seule fois à l’hôtel de ville. Aucun crédit à distance n’est effectué.
 
-## Équilibrage centralisé
+Le **bras mécanique** prend sur la case derrière lui et dépose sur celle devant lui. R tourne son orientation pendant le placement. Le vert indique la source, le bleu la destination. Il peut prendre sur une foreuse, moissonneuse, un convoyeur, entrepôt ou hôtel de ville ; il peut déposer sur un convoyeur, entrepôt ou hôtel de ville. N’importe quelle case de l’emprise d’un bâtiment compatible convient. Les machines et convoyeurs n’échangent jamais directement sans bras.
 
-Toutes les valeurs figurent dans `src/game/config.ts`.
+Le cycle comprend prise, mouvement, dépôt et retour. Si la sortie est pleine ou absente, le bras conserve sa ressource jusqu’au dépôt. Son panneau propose toutes les ressources, fer uniquement ou blé uniquement. Sans filtre, les types disponibles alternent. Modifier le filtre ne détruit pas une ressource déjà prise. Rotation et suppression sont interdites tant que le bras porte une ressource.
 
-| Valeur | V0.2 | V0.3 |
-| --- | --- | --- |
-| Travailleurs initiaux | 2 humains | 1 robot, 0 humain |
-| Or / blé initiaux | 100 / 18 | 200 / 4 |
-| Récolte par travailleur | 3 blés / 6 s | 1 blé / 8 s |
-| Impôts | 2 or / 15 s par habitant | 1 or / 20 s par humain |
-| Recrutement | 3 blés + condition de réserve variable | 12 blés fixes, place humaine et absence de pénurie |
-| Nourriture | 1 blé / 30 s par habitant | Identique, uniquement les humains |
-| Famine | Croissance bloquée, aucune mort | Grâce 90 s, puis une mort toutes les 30 s |
-| Secours à zéro travailleur | Premier habitant gratuit immédiat | Un robot gratuit après 60 s |
-| Maison / champ / foreuse | 40 or / 25 or / 100 or + 20 fer | Inchangés, coûts fixes |
-| Entrepôt | Absent | 50 or, capacité partagée 40 |
-| Extraction manuelle / foreuse | 1 fer / 4 s ; 1 fer/s | Inchangés |
-| Transport maximal | 5 fer | 5 ressources par trajet logistique |
+Chaînes possibles :
 
-Le temps de déplacement s’ajoute toujours au travail. La capacité productive d’un champ est bornée à deux travailleurs : la croissance nécessite de nouvelles surfaces agricoles, des travailleurs et du transport. Aucun tarif ne croît artificiellement avec le nombre de bâtiments.
+- Foreuse → bras → convoyeurs → bras → hôtel de ville.
+- Moissonneuse → bras → convoyeurs → bras → entrepôt → humain venant manger.
+- Deux productions → jonction → bras → stockage commun.
+- Entrepôt → bras → entrepôt, ou les transports humains existants.
 
-## Indicateurs et sauvegardes
+Aucune énergie, maintenance, route commerciale, défense ou autre mécanique future n’est introduite.
 
-Les compteurs principaux et les moyennes de flux représentent uniquement les stocks disponibles à l’hôtel de ville. La moyenne glissante utilise les 60 dernières secondes de simulation, avec un dénominateur de 60 dès le départ pour lisser les livraisons. Survoler les compteurs pour consulter production, consommation et bilan. Impôts et livraisons sont des gains ; nourriture effectivement consommée et recrutement sont des consommations. Les constructions sont exclues. Une cargaison déposée dans un entrepôt n’est comptée qu’à son arrivée ultérieure à l’hôtel de ville. L’historique des moyennes repart de zéro au rechargement.
+## Nourriture locale, réservations et famine
 
-La clé LocalStorage `villaze-v01` est conservée. Les schémas 1 et 2 migrent vers 3 sans réinitialisation. Tous les anciens travailleurs deviennent humains ; les ressources portées, bâtiments et affectations sont conservés. Une V0.1 reçoit les gisements historiques sur des cases libres et accessibles. Une V0.2 conserve exactement les siens. Les routes sont recalculées lorsqu’il faut ajouter des gisements ; les coordonnées des bâtiments ne changent pas. Seed, famine, entrepôts, inventaires, destinations, cargaisons et cycles sont sauvegardés.
+Chaque humain doit physiquement manger **1 blé toutes les 30 secondes** dans un hôtel de ville ou entrepôt. Les robots restent exemptés. Une machine, un champ, un convoyeur et une cargaison ne sont pas des réserves alimentaires.
 
-Sauvegarde automatique toutes les cinq secondes, après chaque action, au masquage et à la fermeture de page. La simulation utilise un pas fixe de 100 ms et s’arrête lorsque la page est masquée. Aucune progression hors ligne. Les sauvegardes invalides déclenchent un message ; les sauvegardes valides anciennes sont migrées. Réinitialiser exige une confirmation.
+Au repas dû, l’humain suspend son travail, cherche la réserve accessible contenant du blé libre la plus proche **selon le chemin praticable**, réserve une unité, s’y rend et consomme seulement à l’arrivée. Son affectation, sa progression de travail, sa cargaison et sa destination logistique sont conservées. Il reprend ensuite son activité, ou la livraison déjà engagée si son affectation a été supprimée. Le temps de déplacement n’allonge pas artificiellement l’intervalle de consommation : un repas retardé n’efface pas le temps déjà écoulé vers les repas suivants.
 
-## Vérification
+Le blé réservé reste dans le bâtiment mais ne peut pas être exporté ni utilisé pour recruter. Les réservations sont exclusives et libérées si l’humain meurt ou si sa réserve devient inaccessible. Sans réserve disponible, une recherche est retentée toutes les deux secondes, sans limite de distance.
+
+Le délai de famine est **individuel** : 90 secondes après le repas manqué, y compris pendant la marche vers la réserve. Un repas réinitialise la famine. Un humain éloigné peut mourir malgré de la nourriture ailleurs. Les affamés sont indiqués en rouge sur la carte et leur panneau affiche la réserve ciblée et le délai restant. Les cargaisons des morts sont détruites et comptabilisées dans les pertes ; elles ne sont jamais créditées à distance. Le robot reste disponible pour reconstruire l’agriculture. À population totale nulle, l’hôtel de ville permet de récupérer un unique robot gratuit après 60 secondes.
+
+Chaque entrepôt garde **40 places partagées** entre fer et blé. Sa « Réserve alimentaire minimale » est réglable de 0 à 40, avec 0 par défaut. Les bras et travailleurs peuvent exporter : `max(0, blé présent - max(minimum alimentaire, réservations))`. Les humains peuvent manger même ce minimum. Le minimum ne crée aucune ressource et ne se soustrait pas une seconde fois aux réservations. Les stocks d’un entrepôt ne financent aucune construction ni aucun recrutement.
+
+## Démolition V0.4.1
+
+Les sept constructions sont démontables depuis leur panneau : maison, champ, entrepôt, foreuse, moissonneuse, bras et convoyeur. L’hôtel de ville reste indestructible et les gisements naturels sont conservés. Une foreuse retirée rend son gisement exploitable ; une moissonneuse retirée conserve le champ, dont la suppression exige un autre geste.
+
+Le panneau présente le remboursement réel, les stocks et les conséquences avant confirmation. La simulation revalide les conditions à la confirmation : si les stocks, réservations ou besoins de relogement ont changé, il faut vérifier le nouvel état. Les seuls remboursements restent **1 fer par convoyeur** et **3 fers par bras** ; les autres bâtiments ne donnent aucun remboursement.
+
+Un bâtiment plein peut être placé en démontage différé, annulable dans son panneau. Il bloque les entrées et la production, mais laisse évacuer les stocks par les transports physiques existants. Un travailleur libre peut être mobilisé pour la vidange ; les affectations restent également disponibles dans les panneaux. Un bras chargé ou un convoyeur sans sortie peut ainsi être vidé sans téléportation. Le minimum alimentaire d’un entrepôt en vidange est temporairement suspendu ; ses réservations alimentaires restent protégées et ne sont jamais soustraites deux fois. Annuler restaure le minimum configuré mais n’annule pas les livraisons déjà engagées ni leur réorientation.
+
+Une maison nécessaire au logement attend son remplacement ; le nombre de places manquantes est affiché. La suppression effective libère les affectations et les cases, conserve les cargaisons en cours et redirige les livraisons concernées vers l’hôtel de ville. Les trajets alimentaires restent physiques. Les ressources et repas en cours restent sauvegardés pendant une vidange.
+
+Trois retouches de confort supplémentaires se découvrent en jeu, dans les interactions et panneaux existants.
+
+**Sauvegardes :** V0.4.2 lit les anciennes parties, y compris V0.4, sans remise à zéro. Après enregistrement au schéma 5, il faut conserver V0.4.1 ou une version ultérieure compatible pour continuer cette partie ; une ancienne application V0.4 ne sait pas lire les opérations nouvelles. Garder une copie de la sauvegarde avant un retour volontaire à une ancienne version.
+
+## Compteurs et sauvegardes
+
+Les compteurs et leurs moyennes glissantes sur 60 secondes représentent uniquement les flux réels de l’hôtel de ville. Les livraisons sont créditées seulement au dépôt ; les sorties par bras, repas au hall et recrutements sont des consommations. Le transit dans les entrepôts n’est pas compté deux fois. Les coûts et remboursements de construction restent exclus des indicateurs de production. Les repas locaux en entrepôt modifient seulement son inventaire. L’historique des moyennes repart de zéro au rechargement.
+
+La clé LocalStorage `villaze-v01` est conservée. Les schémas 1, 2, 3 et 4 migrent vers **5** sans réinitialisation des parties valides. Les humains des schémas antérieurs à V0.4 commencent avec 30 secondes avant leur premier repas, sans famine immédiate. Une V0.4 conserve ses états alimentaires exacts. Bâtiments, travailleurs, gisements historiques, numéros d’entrepôts, inventaires et cargaisons restent conservés. Une migration ajoute les gisements manquants une seule fois ; les chargements suivants réutilisent leurs coordonnées sauvegardées.
+
+Les démontages différés et récupérations physiques, ainsi que les ressources sur les convoyeurs, leurs progressions et arbitrages, les bras et leurs cycles/filtres/cargaisons, les moissonneuses et leurs champs, réserves minimales, réservations alimentaires et tâches interrompues sont sauvegardés. La validation refuse un état incohérent ou des identifiants de ressources dupliqués.
+
+Sauvegarde automatique toutes les cinq secondes, après action, au masquage et à la fermeture de page. Pas fixe de 100 ms, interpolation graphique indépendante et pause lorsque la page est masquée. **Aucune progression hors ligne.** Une seule sauvegarde par navigateur et origine, sans coordination entre onglets. Réinitialiser exige une confirmation.
+
+## Tests et compilation
 
 ```sh
 npm test
@@ -79,42 +141,32 @@ npm run test:browser
 npm run build
 ```
 
-Sous Linux, si des bibliothèques système manquent : `npx playwright install --with-deps chromium`.
+Sous Linux, si nécessaire : `npx playwright install --with-deps chromium`.
 
-Les tests Vitest couvrent les constructions, accès, coûts, population, famine, robot de secours, travail physique, conservation des ressources, stockage partagé, saturation/reprise, changements d’affectation/destination, flux réels et migrations. Chromium joue les boucles agricoles et logistiques, le zoom, le rechargement, la réinitialisation, la pause et le stockage indisponible. Les scénarios longs avancent une horloge contrôlée. Les captures sont dans `test-results/`, non versionné.
+Contrôles ciblés :
 
-Les anciens tests V0.1/V0.2 sont conservés. Leurs fixtures de deux humains isolent les mécaniques existantes du nouveau départ. Seules les attentes liées aux nouvelles règles sont adaptées : prix du recrutement, délai du secours, rythme fiscal, croissance limitée, carte 100 × 100 et schéma de sauvegarde 3. Les scénarios navigateur historiques chargent une sauvegarde V0.2 de deux humains, avec suffisamment de nourriture pour tester la mécanique ; le scénario fer attend davantage d’impôts. Les nouvelles parties sont testées séparément avec un seul robot et une seed déterministe.
+```sh
+npx vitest run src/game/automation.test.ts src/game/food.test.ts src/game/integration.test.ts
+npx vitest run src/game/performance.test.ts --reporter=verbose --silent=false
+npx playwright test tests/automation.spec.ts
+```
 
-## Structure, performances et limites
+La suite conserve les tests historiques compatibles. Les attentes adaptées concernent les cinq gisements, le schéma 5 et les repas physiques / décès individuels. Le scénario de croissance limitée conserve son assertion. Les tests ajoutés couvrent transport simultané, saturation/reprise, boucles pleines, équité, conservation, filtres, concurrence des stocks, repas locaux et migration. Un scénario de trente minutes vérifie exactement les quantités avant et après rechargement. Chromium contrôle les trois chaînes complètes, le tracé manuel, la caméra, le zoom, les sélections et les anciennes fonctions. Captures et traces d’échec : `test-results/` (non versionné).
 
-`model.ts` gère les règles et chemins en cases ; `scene.ts` les formes et interactions ; `storage.ts` la validation et migration ; `rates.ts` les moyennes de flux. La recherche de chemin reste une recherche en largeur à quatre voisins. Des tableaux indexés évitent les recherches d’obstacles répétées ; le placement partage une seule recherche de connexité entre tous les bâtiments et travailleurs.
+Le benchmark utilise 100 travailleurs, 1 100 convoyeurs, 100 bras, 12 moissonneuses, 5 foreuses et 80 entrepôts ; il contrôle deux minutes de simulation. Le scénario navigateur mesure séparément les intervalles entre images et la mise à jour CPU avec toutes les chaînes actives. Les résultats et leurs limites figurent dans [REPORT_V0.4.0.md](REPORT_V0.4.0.md).
 
-Les tests mesurent des chemins de 198 cases et des placements sur la grille entière, ainsi que l’intervalle entre images Chromium. Ces résultats dépendent du matériel et de la charge de la machine ; ils ne garantissent pas une fréquence d’affichage. Les très grandes populations ne sont pas un objectif de validation de cette version.
+## Architecture et rendu
 
-Les travailleurs peuvent partager une case et travaillent depuis le bord des bâtiments. Pas de démolition, de priorité configurable de transport ou de liaison entre entrepôts. Interface principalement prévue pour ordinateur. Une seule sauvegarde par navigateur et origine, sans coordination entre onglets. Phaser entraîne un avertissement Vite sur la taille du bundle, sans bloquer la compilation. Aucun déploiement n’est préparé.
+- `model.ts` : orchestration des règles, production, travailleurs et ports atomiques de stockage.
+- `automation.ts` : tracés, réseau indexé par case, intentions/arbitrage/application simultanée, cycles des bras. Aucun import Phaser.
+- `food.ts` : réservations, états alimentaires et déplacement partagé. Le trajet alimentaire est séparé du travail suspendu.
+- `storage.ts` : migrations versionnées et validation des sauvegardes.
+- `rates.ts` : moyennes des flux réels.
+- `scene.ts`, `logistics-renderer.ts`, `asset-renderer.ts` : commandes, interpolation et rendu ; aucune règle économique dans le dessin.
+- `ui/panels.ts`, `main.ts` : panneaux et actions HTML ; les éléments inchangés du HUD ne sont pas reconstruits.
 
-Les gabarits des futurs assets figurent dans [ASSETS.md](ASSETS.md). Les fichiers artistiques ne sont jamais créés ou modifiés par le jeu ; les entités sans sprite conservent leurs représentations géométriques.
+Le réseau utilise des tableaux indexés sur les cases et des tampons réutilisés ; il n’effectue aucune recherche quadratique entre convoyeurs. Les convoyeurs statiques sont dessinés par blocs seulement après modification de la topologie. Les réserves alimentaires ont des accès mis en cache et une recherche multi-destination en largeur au besoin, pas à chaque image. La recherche de chemin existante reste à quatre voisins. Des populations extrêmement grandes nécessiteraient d’autres mesures ; aucune promesse de fréquence d’affichage n’est faite pour tous les matériels.
 
-## V0.3.1 — confort de jeu
+Le système de découverte des PNG et le contrat existant sont conservés. Tous les nouveaux sprites sont facultatifs ; sans PNG, des primitives Phaser permettent de jouer. Les sprites du propriétaire ne sont jamais créés, modifiés ou déplacés. Dimensions, orientations et rotations : [ASSETS.md](ASSETS.md). Les changements graphiques réalisés sur l’autre ordinateur ne sont pas reproduits.
 
-Les entrepôts portent désormais un numéro permanent : `Entrepôt #1 (26, 22)`. Ce nom apparaît dans leur panneau et dans les destinations de livraison. Les identifiants techniques de bâtiments et leurs liaisons logistiques restent conservés. Une ancienne sauvegarde reçoit les numéros dans l’ordre de création (identifiants de bâtiments croissants) ; les numéros et le compteur suivant sont ensuite sauvegardés, sans renumérotation.
-
-La case « Afficher le quadrillage » masque ou affiche la grille, dont l’opacité passe de 0,22 à 0,14. Le placement force temporairement son affichage, sans changer la préférence. Le réglage est conservé séparément dans LocalStorage (`villaze-ui`) et survit au rechargement et à la réinitialisation d’une partie.
-
-Les destinations sont repérées sur la carte au focus et lors de la navigation du sélecteur. Le survol d’une option est aussi traité lorsque le navigateur transmet cet événement ; les menus déroulants natifs ne le transmettent pas uniformément. Aucune interface de sélection personnalisée n’est ajoutée pour contourner cette limite.
-
-Les positions affichées sont interpolées entre deux ticks fixes, avec au plus un tick de retard visuel. La sélection utilise les mêmes positions que le dessin. La pause et le changement de partie effacent cet historique. La simulation, les vitesses, les durées de travail et les calculs économiques restent identiques. Le zoom conserve son lissage exponentiel et son ancrage sous le curseur.
-
-Le HUD n’est plus recréé lorsqu’aucune valeur n’a changé. Lorsqu’une image rattrape plusieurs ticks, l’interface et la sauvegarde périodique sont actualisées une seule fois après la simulation. Les formes statiques des bâtiments ne sont redessinées que lorsque leur affichage change ; les travailleurs restent animés à chaque image.
-
-Les tests supplémentaires couvrent numérotation/migration, préférences, interpolation, sélection et construction avec la grille masquée, stabilité du DOM, pause, zoom existant et une charge de 60 travailleurs en activité. Les mesures Chromium séparent le coût CPU de mise à jour et l’intervalle entre images ; le rendu sans affichage dépend fortement de l’environnement. Aucun changement de sprite ou d’asset n’est nécessaire.
-
-## V0.3.2 — intégration graphique
-
-Les PNG présents aux chemins contractuels de [ASSETS.md](ASSETS.md) sont découverts automatiquement et chargés dans Phaser. Déposer les fichiers, puis recharger le navigateur suffit en développement ; après une compilation locale, recompiler pour inclure les nouveaux fichiers dans la découverte. Les PNG absents ou illisibles ne bloquent pas le jeu. Les sprites sont affichés proportionnellement dans leur emprise logique, sans réécriture des images. Les travailleurs restent interpolés et leurs images sont statiques.
-
-Le terrain utilise `grass.png` (32 × 32), avec les variantes facultatives `grass-1.png`, `grass-2.png`, `grass-3.png` à 90/5/3/2 %. La répartition vient uniquement de la seed sauvegardée ; elle ne consomme aucun hasard du gameplay et ne change ni à la caméra, ni au zoom, ni aux ticks. Les cases dont la variante manque utilisent l’herbe principale. Sans `grass.png`, le fond actuel reste affiché. Le fichier `ground.png` historique est conservé sans être renommé automatiquement. Le fichier d’hôtel de ville déjà placé dans `terrain/` est accepté en compatibilité ; le chemin principal reste `buildings/town-hall.png`.
-
-Le terrain est composé une seule fois en caches graphiques par blocs pour éviter de redessiner dix mille tuiles à chaque image. Cela utilise environ 39 Mio de mémoire graphique pour la carte entière texturée ; le cache est libéré au changement de carte. Les textures et caches utilisent nearest-neighbor. Les tests Chromium contrôlent le mode sans sprites, les assets partiels, les proportions, les sélections, la stabilité des variantes et la vue d’ensemble. Leurs images de contrôle unicolores existent uniquement en mémoire pendant les tests, jamais dans `public/assets/`.
-
-Aucune règle économique, vitesse ou donnée de sauvegarde n’est modifiée. Les icônes UI, effets, sons et animations restent hors du périmètre de cette intégration.
+Limites : interface pour ordinateur. La suppression effective attend toujours que le stock soit vide et le logement suffisant. Les bras ont une priorité stable par identifiant pour les accès simultanés ; l’alternance des ressources et l’équité des jonctions sont garanties. Vite signale la taille du bundle Phaser, sans bloquer la compilation. Aucun déploiement n’est préparé et aucun commit ni push automatique n’est effectué.

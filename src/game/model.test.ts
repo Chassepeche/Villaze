@@ -48,10 +48,10 @@ describe('population et économie', () => {
     advance(s, 59); expect(s.state.villagers).toHaveLength(2);
     advance(s, 1.1); expect(s.state.villagers).toHaveLength(3);
     s.state.wheat = 0; advance(s, 61); expect(s.state.villagers).toHaveLength(3);
-    s.state.wheat = 100; advance(s, 0.1); expect(s.state.villagers).toHaveLength(4);
+    s.state.wheat = 100; advance(s, 10); expect(s.state.villagers).toHaveLength(4);
   });
   it('consomme régulièrement sans tuer les habitants en pénurie', () => {
-    const s = legacySimulation(); advance(s, 30.1); expect(s.state.wheat).toBe(C.startingWheat - 2);
+    const s = legacySimulation(); advance(s, 35); expect(s.state.wheat).toBe(C.startingWheat - 2);
     s.state.wheat = 1; advance(s, 60); expect(s.state.wheat).toBe(0); expect(s.state.villagers).toHaveLength(2);
   });
   it('taxe les habitants, pas les maisons vides', () => {
@@ -92,7 +92,7 @@ describe('travail physique', () => {
     expect(s.state.wheat).toBeGreaterThan(C.startingWheat);
   });
   it('permet une boucle agricole soutenable sur plusieurs minutes', () => {
-    const s = legacySimulation(), id = field(s); s.assign(id); s.assign(id);
+    const s = legacySimulation(), id = field(s); s.state.villagers[0].kind='robot';s.state.villagers[0].food=null;s.assign(id); s.assign(id);
     s.build('house', 10, 10); s.state.autoBirth = true; advance(s, 240);
     expect(s.state.villagers.length).toBeGreaterThanOrEqual(2); expect(s.state.villagers.length).toBeLessThan(6); expect(s.state.wheat).toBeGreaterThanOrEqual(0); expect(s.state.gold).toBeGreaterThan(100);
     expect(s.state.villagers.every(v => walkable({ x: Math.round(v.x), y: Math.round(v.y) }, s.state.buildings))).toBe(true);

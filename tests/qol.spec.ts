@@ -15,7 +15,7 @@ async function populate(page: Page, count = 60) {
   }, count);
 }
 async function inspectScene(page: Page) {
-  await page.route('**/src/main.ts', async route => {
+  await page.route('**/src/main.ts*', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: await response.text() + '\nwindow.qolScene = scene;\n' });
   });

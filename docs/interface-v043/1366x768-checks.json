@@ -1,0 +1,37 @@
+{
+  "width": 1366,
+  "height": 768,
+  "palette": {
+    "backgrounds": [
+      "rgb(9, 23, 41)",
+      "rgb(9, 23, 41)",
+      "rgb(9, 23, 41)",
+      "rgb(9, 23, 41)"
+    ],
+    "loaded": true,
+    "family": "\"Pixelify Sans\", sans-serif",
+    "camera": "rgba(9,23,41,1)"
+  },
+  "fontFiles": [
+    "http://127.0.0.1:5173/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2",
+    "http://127.0.0.1:5173/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2",
+    "http://127.0.0.1:5173/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2",
+    "http://127.0.0.1:5173/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-400-normal.woff2"
+  ],
+  "minimum": {
+    "zoom": 0.2000901222432513,
+    "x": 1600,
+    "y": 1600,
+    "width": 5228,
+    "height": 3438
+  },
+  "extreme": {
+    "x": -0.000018461957893123326,
+    "y": 2970.6625637305006,
+    "right": 348.6730215147339,
+    "bottom": 3200.000089068899
+  },
+  "stableHud": true,
+  "overflow": [],
+  "errors": []
+}

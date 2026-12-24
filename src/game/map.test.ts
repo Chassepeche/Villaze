@@ -13,7 +13,7 @@ describe('carte, génération et zoom', () => {
     expect(initialState(7).deposits).not.toEqual(initialState(8).deposits);
     for (let seed = 0; seed < 30; seed++) {
       const s = new Simulation(initialState(seed)), canReach = reachable(perimeter(s.hall, s.sites)[0], s.sites);
-      expect(s.state.deposits).toHaveLength(3);
+      expect(s.state.deposits).toHaveLength(5);
       s.state.deposits.forEach((d, i) => {
         expect(perimeter(d, s.sites).some(canReach)).toBe(true);
         const distance = Math.abs(d.x - s.hall.x) + Math.abs(d.y - s.hall.y);

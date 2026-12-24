@@ -1,6 +1,6 @@
 {
   "name": "villaze",
-  "version": "0.3.2",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

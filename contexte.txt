@@ -1,0 +1,992 @@
+=== FICHIERS ===
+public/assets/audio/.gitkeep
+public/assets/buildings/.gitkeep
+public/assets/buildings/house-10.png
+public/assets/buildings/house-11.png
+public/assets/buildings/house-12.png
+public/assets/buildings/house-13.png
+public/assets/buildings/house-14.png
+public/assets/buildings/house-15.png
+public/assets/buildings/house-1.png
+public/assets/buildings/house-2.png
+public/assets/buildings/house-3.png
+public/assets/buildings/house-4.png
+public/assets/buildings/house-5.png
+public/assets/buildings/house-6.png
+public/assets/buildings/house-7.png
+public/assets/buildings/house-8.png
+public/assets/buildings/house-9.png
+public/assets/buildings/house.png
+public/assets/buildings/town-hall.png
+public/assets/buildings/wheat-field.png
+public/assets/characters/.gitkeep
+public/assets/characters/human/animations.json
+public/assets/characters/human/idle.png
+public/assets/characters/human/walk-east.png
+public/assets/characters/human/walk-north.png
+public/assets/characters/human/walk-south.png
+public/assets/characters/human/walk-west.png
+public/assets/effects/.gitkeep
+public/assets/logistics/.gitkeep
+public/assets/resources/.gitkeep
+public/assets/terrain/.gitkeep
+public/assets/terrain/grass-clearing.png
+public/assets/terrain/grass-dense.png
+public/assets/terrain/grass-flowers.png
+public/assets/terrain/grass-glowing.png
+public/assets/terrain/grass-green.png
+public/assets/terrain/grass-main.png
+public/assets/terrain/grass.png
+public/assets/terrain/grass-variant.png
+public/assets/terrain/grass-wet.png
+public/assets/terrain/town-hall.png
+public/assets/ui/.gitkeep
+public/licenses/pixelify-sans-OFL.txt
+scripts/convert-characters.py
+scripts/extract-terrain.py
+scripts/__pycache__/convert-characters.cpython-312.pyc
+scripts/test-convert-characters.py
+src/game/asset-catalog.ts
+src/game/asset-renderer.ts
+src/game/assets.test.ts
+src/game/automation.test.ts
+src/game/automation.ts
+src/game/balance.test.ts
+src/game/benchmark.test-helpers.ts
+src/game/camera.test.ts
+src/game/character-animation.test.ts
+src/game/character-animation.ts
+src/game/character-catalog.ts
+src/game/character-renderer.ts
+src/game/config.ts
+src/game/demolition.test.ts
+src/game/demolition.ts
+src/game/food.test.ts
+src/game/food.ts
+src/game/house-appearance.test.ts
+src/game/house-appearance.ts
+src/game/house-catalog.ts
+src/game/inspection.test.ts
+src/game/inspection.ts
+src/game/integration.test.ts
+src/game/interaction-renderer.ts
+src/game/interpolation.ts
+src/game/labels.ts
+src/game/logistics-renderer.ts
+src/game/logistics.test.ts
+src/game/map.test.ts
+src/game/mining.test.ts
+src/game/model.test.ts
+src/game/model.ts
+src/game/performance.test.ts
+src/game/preferences.ts
+src/game/qol.test.ts
+src/game/rates.ts
+src/game/scene.ts
+src/game/storage.test.ts
+src/game/storage.ts
+src/game/terrain-catalog.ts
+src/game/terrain-raster.ts
+src/game/terrain.test.ts
+src/game/terrain.ts
+src/game/test-helpers.ts
+src/game/zoom.ts
+src/main.ts
+src/style.css
+src/ui/construction.ts
+src/ui/hud.ts
+src/ui/panels.ts
+src/ui/theme.ts
+src/vite-env.d.ts
+
+=== TAILLE DU CODE ===
+   199 src/main.ts
+    33 src/ui/construction.ts
+     7 src/ui/theme.ts
+    55 src/ui/panels.ts
+    33 src/ui/hud.ts
+     1 src/vite-env.d.ts
+    42 src/game/terrain.ts
+   100 src/game/model.test.ts
+   493 src/game/model.ts
+     9 src/game/test-helpers.ts
+    75 src/game/qol.test.ts
+    43 src/game/inspection.ts
+     7 src/game/labels.ts
+    25 src/game/interaction-renderer.ts
+    66 src/game/logistics-renderer.ts
+    24 src/game/camera.test.ts
+    10 src/game/preferences.ts
+    42 src/game/automation.test.ts
+    12 src/game/zoom.ts
+   138 src/game/storage.ts
+    28 src/game/config.ts
+    74 src/game/character-animation.ts
+   175 src/game/asset-renderer.ts
+   270 src/game/scene.ts
+   115 src/game/logistics.test.ts
+    19 src/game/rates.ts
+   101 src/game/demolition.test.ts
+   125 src/game/automation.ts
+    13 src/game/performance.test.ts
+    33 src/game/integration.test.ts
+     9 src/game/character-catalog.ts
+    40 src/game/terrain-raster.ts
+    77 src/game/house-appearance.test.ts
+    25 src/game/food.ts
+    51 src/game/assets.test.ts
+    45 src/game/house-appearance.ts
+   142 src/game/mining.test.ts
+     4 src/game/house-catalog.ts
+    70 src/game/character-animation.test.ts
+    98 src/game/character-renderer.ts
+    32 src/game/inspection.test.ts
+    30 src/game/storage.test.ts
+    67 src/game/asset-catalog.ts
+    62 src/game/balance.test.ts
+    22 src/game/demolition.ts
+    70 src/game/terrain.test.ts
+    27 src/game/benchmark.test-helpers.ts
+    50 src/game/map.test.ts
+    31 src/game/terrain-catalog.ts
+    20 src/game/interpolation.ts
+    50 src/game/food.test.ts
+   119 src/style.css
+  3508 total
+
+=== AUDIO DANS LA DOC ===
+ASSETS.md:37:Extraction reproductible : `python3 scripts/extract-terrain.py [chemin-source]` avec Pillow disponible localement, sans installation système. Les rectangles intérieurs propres sont documentés dans [extraction.json](docs/terrain-v042/extraction.json). Ils excluent les marges transparentes, contours et ombres de socle. Redimensionnement nearest-neighbor ; décalage torique et raccord intérieur décalé par copie de pixels. Aucun lissage ni couleur inventée. Les huit sorties sont opaques. Le script vérifie le SHA-256 de la source avant/après.
+ASSETS.md:51:Chaque nouvelle maison choisit avec la même probabilité parmi les sprites chargés et valides. Le nom du fichier est sauvegardé dans `Building.houseVariant`, par exemple `house-7.png`. Le tirage utilise Web Crypto, avec un flux cosmétique de secours indépendant si cette API n’est pas disponible ; il n’appelle jamais `Math.random` ni le générateur du gameplay. Un échantillonnage par rejet évite les biais lorsque le nombre de variantes n’est pas une puissance de deux.
+ASSETS.md:53:Les maisons des anciennes sauvegardes reçoivent une variante déterministe depuis la seed, l’identifiant et les coordonnées. Une fois la métadonnée présente, elle est conservée, même si d’autres variantes sont ajoutées. Si le fichier choisi manque, le rendu utilise `house.png`, puis la première variante valide disponible, puis les formes géométriques historiques. Le nom sauvegardé n’est jamais remplacé par le fallback : le bon sprite revient si son fichier est rétabli.
+ASSETS.md:55:Les 16 sprites fournis ont été vérifiés : PNG RGBA 64 × 64, extérieur déjà transparent. **Aucun PNG n’a été modifié** ; les contours et pixels noirs des bâtiments sont conservés. L’audit et les empreintes des fichiers figurent dans [sprite-audit.json](docs/house-variations/sprite-audit.json). Le rendu conserve nearest-neighbor et l’emprise logique de 2 × 2 cases. Les coûts et capacités restent inchangés.
+ASSETS.md:65:| Maison | `public/assets/buildings/house.png` | `house.png` | 64 × 64 | 2 × 2 | Facultatif |
+ASSETS.md:87:Le convertisseur utilise Python 3 et Pillow, déjà disponibles localement. Les options `--source`, `--output`, `--preview`, `--id`, `--idle-zip`, `--east`, `--north`, `--south` permettent de réutiliser le pipeline pour d’autres exports PixelLab, sans modifier son algorithme. Les sorties doivent rester hors du répertoire source.
+ASSETS.md:100:| `animations.json` | Métadonnées | Durées, orientations, appuis et longueur du cycle |
+ASSETS.md:123:La cargaison suit l’orientation : droite/gauche, devant au sud, partiellement derrière au nord (profondeur 3,8 contre 4 pour le personnage). Les icônes existantes gardent leur zone de 12 × 12. Sans icône, les carrés de repli restent disponibles dans deux couches partagées. Visage, sélection, faim et progression restent lisibles au-dessus du point des pieds.
+ASSETS.md:127:Planche examinée : [animation-board.png](docs/human-animation/animation-board.png). Captures en jeu, y compris 100 humains : `docs/human-animation/`. Analyse des sources et empreintes SHA-256 : [conversion.json](docs/human-animation/conversion.json).
+ASSETS.md:147:Une planche ayant exactement les dimensions historiques indiquées fournit uniquement son image supérieure gauche de 32 × 32. L’ordre de lignes historique bas, gauche, droite, haut reste réservé ; aucune direction animée n’est lue dans ces anciennes planches. Un fichier d’une autre dimension est traité comme une image autonome et ajusté proportionnellement dans une zone de 32 × 32.
+ASSETS.md:162:Sans image de cargaison, le petit carré jaune ou violet actuel reste utilisé. Les compteurs HTML restent inchangés : cette version n’ajoute pas de décoration à l’interface. Les chemins d’icônes antérieurement documentés restent réservés et stables.
+ASSETS.md:164:`public/assets/effects/` et `public/assets/audio/` restent réservés, sans fichier demandé pour cette version. Les fichiers autres que PNG ne sont pas chargés par ce système.
+ASSETS.md:188:Le bras mobile tourne autour de son pivot inférieur, posé au centre du socle. Sa pointe décrit réellement la prise derrière le socle, le dépôt devant puis le retour. Le jeu effectue cette rotation continue : aucune animation dessinée supplémentaire n’est requise. Les cadres verts et bleus indiquent respectivement les cases d’entrée et de sortie pendant le placement et la sélection.
+README.md:22:Le zoom reste compris entre 0,2× et 3×. Chaque axe se centre automatiquement quand la carte tient dans la vue ; les autres restent contraints au monde, avec maintien du zoom sous le curseur lorsque les limites le permettent. Le redimensionnement préserve le centre de vue puis recalcule les contraintes. La grille reste masquée par défaut et conserve les préférences explicites ; son tracé actif est plus discret.
+README.md:28:Chaque maison choisit une apparence parmi les PNG 64 × 64 disponibles (`house.png`, `house-1.png`… actuellement 16 variantes), avec des chances égales. Le choix reste fixe et est sauvegardé ; les anciennes maisons sont migrées de façon déterministe. Une texture manquante utilise un repli sans effacer le choix initial. Le coût de 40 or, la capacité de 4 habitants et le hasard du gameplay restent inchangés.
+README.md:44:Pour les convoyeurs : choisir l’outil, maintenir le bouton gauche, tracer puis relâcher pour construire. Les cases intermédiaires sont complétées automatiquement, même lors d’un déplacement rapide. Revenir sur le tracé le raccourcit. Les flèches indiquent la sortie, le coût total s’affiche avant validation, le vert et le rouge indiquent la validité. Un tracé invalide ou trop cher n’entraîne aucune dépense. Échap ou sortir du canevas annule un tracé en cours. Une jonction conserve la sortie du convoyeur déjà présent. Pour fermer une boucle, tracer les segments puis raccorder le dernier au premier par un second tracé. R tourne l’orientation du bras à construire et celle d’un convoyeur isolé ; une ligne suit son tracé.
+README.md:50:Les recrutements manuels et automatiques créent des humains pour 12 blés fixes, à condition d’avoir une place libre et aucun humain affamé. Seul le blé non réservé de l’hôtel de ville peut financer le recrutement. Une maison ajoute quatre places. Tous les coûts restent fixes, indépendamment de la population et du nombre de bâtiments.
+README.md:54:| Maison / champ | 40 or / 25 or, inchangés |
+README.md:71:Affecter un mineur à un gisement pour extraire puis transporter le fer. Une foreuse se construit exclusivement sur un gisement ; elle remplace son exploitation manuelle et conserve les cargaisons déjà chargées. Elle produit sans travailleur, s’arrête à 20 fers et reprend après retrait. Jusqu’à quatre travailleurs transportent son minerai.
+README.md:75:Choisir une destination de livraison dans le panneau d’un champ, gisement ou machine : hôtel de ville ou entrepôt. Un changement s’applique aux prochaines cargaisons. Une désaffectation conserve la cargaison et sa destination engagée. Les livraisons attendent devant un entrepôt plein ; un dépôt partiel est possible. Les transporteurs affectés à un entrepôt évacuent son contenu vers l’hôtel de ville, alternent blé et fer et attendent lorsque le stock exportable est vide. Une destination inaccessible conserve la cargaison et signale le blocage.
+README.md:86:Le **bras mécanique** prend sur la case derrière lui et dépose sur celle devant lui. R tourne son orientation pendant le placement. Le vert indique la source, le bleu la destination. Il peut prendre sur une foreuse, moissonneuse, un convoyeur, entrepôt ou hôtel de ville ; il peut déposer sur un convoyeur, entrepôt ou hôtel de ville. N’importe quelle case de l’emprise d’un bâtiment compatible convient. Les machines et convoyeurs n’échangent jamais directement sans bras.
+README.md:88:Le cycle comprend prise, mouvement, dépôt et retour. Si la sortie est pleine ou absente, le bras conserve sa ressource jusqu’au dépôt. Son panneau propose toutes les ressources, fer uniquement ou blé uniquement. Sans filtre, les types disponibles alternent. Modifier le filtre ne détruit pas une ressource déjà prise. Rotation et suppression sont interdites tant que le bras porte une ressource.
+README.md:101:Chaque humain doit physiquement manger **1 blé toutes les 30 secondes** dans un hôtel de ville ou entrepôt. Les robots restent exemptés. Une machine, un champ, un convoyeur et une cargaison ne sont pas des réserves alimentaires.
+README.md:103:Au repas dû, l’humain suspend son travail, cherche la réserve accessible contenant du blé libre la plus proche **selon le chemin praticable**, réserve une unité, s’y rend et consomme seulement à l’arrivée. Son affectation, sa progression de travail, sa cargaison et sa destination logistique sont conservées. Il reprend ensuite son activité, ou la livraison déjà engagée si son affectation a été supprimée. Le temps de déplacement n’allonge pas artificiellement l’intervalle de consommation : un repas retardé n’efface pas le temps déjà écoulé vers les repas suivants.
+README.md:113:Les sept constructions sont démontables depuis leur panneau : maison, champ, entrepôt, foreuse, moissonneuse, bras et convoyeur. L’hôtel de ville reste indestructible et les gisements naturels sont conservés. Une foreuse retirée rend son gisement exploitable ; une moissonneuse retirée conserve le champ, dont la suppression exige un autre geste.
+README.md:117:Un bâtiment plein peut être placé en démontage différé, annulable dans son panneau. Il bloque les entrées et la production, mais laisse évacuer les stocks par les transports physiques existants. Un travailleur libre peut être mobilisé pour la vidange ; les affectations restent également disponibles dans les panneaux. Un bras chargé ou un convoyeur sans sortie peut ainsi être vidé sans téléportation. Le minimum alimentaire d’un entrepôt en vidange est temporairement suspendu ; ses réservations alimentaires restent protégées et ne sont jamais soustraites deux fois. Annuler restaure le minimum configuré mais n’annule pas les livraisons déjà engagées ni leur réorientation.
+README.md:119:Une maison nécessaire au logement attend son remplacement ; le nombre de places manquantes est affiché. La suppression effective libère les affectations et les cases, conserve les cargaisons en cours et redirige les livraisons concernées vers l’hôtel de ville. Les trajets alimentaires restent physiques. Les ressources et repas en cours restent sauvegardés pendant une vidange.
+README.md:127:Les compteurs et leurs moyennes glissantes sur 60 secondes représentent uniquement les flux réels de l’hôtel de ville. Les livraisons sont créditées seulement au dépôt ; les sorties par bras, repas au hall et recrutements sont des consommations. Le transit dans les entrepôts n’est pas compté deux fois. Les coûts et remboursements de construction restent exclus des indicateurs de production. Les repas locaux en entrepôt modifient seulement son inventaire. L’historique des moyennes repart de zéro au rechargement.
+README.md:154:La suite conserve les tests historiques compatibles. Les attentes adaptées concernent les cinq gisements, le schéma 5 et les repas physiques / décès individuels. Le scénario de croissance limitée conserve son assertion. Les tests ajoutés couvrent transport simultané, saturation/reprise, boucles pleines, équité, conservation, filtres, concurrence des stocks, repas locaux et migration. Un scénario de trente minutes vérifie exactement les quantités avant et après rechargement. Chromium contrôle les trois chaînes complètes, le tracé manuel, la caméra, le zoom, les sélections et les anciennes fonctions. Captures et traces d’échec : `test-results/` (non versionné).
+
+=================== index.html ===================
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#091729"><style>html,body,#app,#game,canvas{background:#091729}html{color-scheme:dark}body{margin:0}</style><title>Villaze</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>
+
+=================== package.json ===================
+{
+  "name": "villaze",
+  "version": "0.4.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "^5.1.2"
+  }
+}
+
+=================== src/game/scene.ts ===================
+import {InteractionRenderer} from './interaction-renderer';
+import {constructionTemplate,inspectFlow,type ConstructionTemplate,type FlowInspection} from './inspection';
+import Phaser from 'phaser';
+import { wheelZoom, cameraAxisBounds } from './zoom';
+import { uiColor, uiColorNumber } from '../ui/theme';
+import { CONFIG as C, type Buildable } from './config';
+import {LogisticsRenderer} from './logistics-renderer';
+import {adjacent,DIRECTIONS,extendTrace,type Direction} from './automation';
+import type {Point} from './model';
+import { AssetRenderer } from './asset-renderer';
+import { WorkerInterpolation } from './interpolation';
+import { Simulation, contains, type Villager } from './model';
+export interface SceneHooks {
+  buildType(): Buildable | 'conveyor' | null;
+  toolDirection():Direction;
+  toolFilter():'all'|'iron'|'wheat';
+  sampleTool(template:ConstructionTemplate):void;
+  flowHint(text:string):void;
+  rotateTool():void;
+  traceCost(cost:number|null,error:string|null):void;
+  gridVisible(): boolean;
+  select(id: number | null): void;
+  changed(message?: string): void;
+  tick(seconds: number): void;
+  frame(): void;
+}
+export class VillageScene extends Phaser.Scene {
+  private logistics!:LogisticsRenderer;
+  private interactions!:InteractionRenderer;
+  flowInspection:FlowInspection|null=null;
+  get inspectionId():number|null{return this.inspectedId;}
+  private inspectedId:number|null=null;
+  private inspectionRevision=-1;
+  private inspectionClock=0;
+  private pointerInside=false;
+  private previousView:{x:number;y:number;zoom:number}|null=null;
+  get hasPreviousView():boolean{return this.previousView!==null;}
+  centerDestination(id:number):void {
+    const b=this.simulation.state.buildings.find(b=>b.id===id&&['hall','warehouse'].includes(b.type));if(!b)return;
+    const c=this.cameras.main,d=C.buildings[b.type];
+    if(!this.previousView)this.previousView={x:c.scrollX,y:c.scrollY,zoom:c.zoom};
+    this.targetZoom=c.zoom;this.zoomAnchor=null;c.centerOn((b.x+d.width/2)*C.tile,(b.y+d.height/2)*C.tile);c.preRender();this.highlightedWarehouse=id;
+  }
+  returnView():void {
+    if(!this.previousView)return;const p=this.previousView,c=this.cameras.main;
+    this.targetZoom=p.zoom;this.zoomAnchor=null;c.setZoom(p.zoom);this.constrainCamera();c.setScroll(p.x,p.y);c.preRender();this.previousView=null;this.highlightedWarehouse=null;
+  }
+  private trace:Point[]|null=null;
+  private traceVersion=0;
+  private assets = new AssetRenderer(this);
+  private grid!: Phaser.GameObjects.Graphics;
+  private buildings!: Phaser.GameObjects.Graphics;
+  private buildingKey = '';
+  private interpolation = new WorkerInterpolation();
+  private renderedState: Simulation['state'];
+  highlightedWarehouse: number | null = null;
+  private drawing!: Phaser.GameObjects.Graphics;
+  private preview!: Phaser.GameObjects.Graphics;
+  private keys!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private lastTime = 0;
+  private accumulator = 0;
+  private drag: { x: number; y: number; moved: boolean } | null = null;
+  private previewKey = '';
+  private targetZoom = 1;
+  private boundsWidth = 0;
+  private boundsHeight = 0;
+  private boundsZoom = 0;
+  private selectionColor = 0;
+  private zoomAnchor: { x: number; y: number } | null = null;
+  selected: number | null = 1;
+  constructor(public simulation: Simulation, private hooks: SceneHooks) { super('village'); this.renderedState = simulation.state; }
+  preload(): void { this.assets.preload(); }
+  create(): void {
+    this.assets.prepare(this.simulation);
+    this.logistics=new LogisticsRenderer(this,this.simulation,this.assets);
+    this.interactions=new InteractionRenderer(this);
+    this.assets.terrain(this.simulation.state.seed);
+    const size = C.mapSize * C.tile;
+    this.constrainCamera();
+    this.cameras.main.centerOn(20 * C.tile, 20 * C.tile);
+    this.cameras.main.roundPixels = false;
+    this.cameras.main.setBackgroundColor(uiColor('void'));
+    this.selectionColor = uiColorNumber('accent');
+    this.add.graphics().setDepth(.5).lineStyle(2, uiColorNumber('border'), .4).strokeRect(1, 1, size - 2, size - 2);
+    const resized = () => {
+      const c = this.cameras.main;
+      c.setScroll(c.scrollX + (this.boundsWidth - c.width) / 2, c.scrollY + (this.boundsHeight - c.height) / 2);
+      this.constrainCamera();
+    };
+    this.scale.on('resize', resized);
+    this.events.once('shutdown', () => this.scale.off('resize', resized));
+    const grid = this.grid = this.add.graphics().setDepth(1).lineStyle(1, uiColorNumber('muted'), 0.08).setVisible(this.hooks.gridVisible());
+    for (let i = 0; i <= C.mapSize; i++) {
+      grid.lineBetween(i * C.tile, 0, i * C.tile, size);
+      grid.lineBetween(0, i * C.tile, size, i * C.tile);
+    }
+    this.buildings = this.add.graphics().setDepth(3);
+    this.drawing = this.add.graphics().setDepth(5); this.preview = this.add.graphics().setDepth(7);
+    this.keys = this.input.keyboard!.createCursorKeys();
+    const enter=()=>{this.pointerInside=true;},leave=()=>{this.pointerInside=false;};
+    this.game.canvas.addEventListener('pointerenter',enter);this.game.canvas.addEventListener('pointerleave',leave);
+    this.events.once('shutdown',()=>{this.game.canvas.removeEventListener('pointerenter',enter);this.game.canvas.removeEventListener('pointerleave',leave);});
+    const rotate = (event: KeyboardEvent) => {
+      if(document.querySelector('dialog[open]')) return;
+      if(event.key==='Escape'&&!event.repeat){this.cancelTrace();this.hooks.select(null);return;}
+      const typing=['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName??'')||(document.activeElement as HTMLElement)?.isContentEditable;
+      if(event.key.toLowerCase()==='q'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!typing&&this.pointerInside){const template=constructionTemplate(this.simulation,this.tileAt(this.input.activePointer));if(template){this.hooks.sampleTool(template);event.preventDefault();}}
+      if(event.key.toLowerCase()==='r'&&!event.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName??'')&&['inserter','conveyor'].includes(this.hooks.buildType()??''))this.hooks.rotateTool();
+    };
+    document.addEventListener('keydown',rotate);
+    this.events.once('shutdown',()=>document.removeEventListener('keydown',rotate));
+    this.game.canvas.setAttribute('aria-label', `Carte du village, ${C.mapSize} par ${C.mapSize} cases`);
+    this.game.canvas.addEventListener('contextmenu', event => event.preventDefault());
+    this.input.on('wheel', (p: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
+      this.targetZoom = wheelZoom(this.targetZoom, dy); this.zoomAnchor = { x: p.x, y: p.y };
+    });
+    this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{
+      if(p.button===0&&this.hooks.buildType()==='conveyor'){this.trace=[this.tileAt(p)];this.traceVersion++;this.drag=null;this.updateTraceCost();return;}
+      this.drag={x:p.x,y:p.y,moved:false};
+    });
+    this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{
+      if(this.trace&&p.leftButtonDown()&&this.hooks.buildType()==='conveyor'){const tile=this.tileAt(p),last=this.trace[this.trace.length-1];if(tile.x!==last.x||tile.y!==last.y){this.trace=extendTrace(this.trace,tile);this.traceVersion++;this.updateTraceCost();}return;}
+      if(!this.drag||!p.isDown)return;
+      if(Math.hypot(p.x-this.drag.x,p.y-this.drag.y)>5)this.drag.moved=true;
+      if(this.drag.moved){this.cameras.main.scrollX-=(p.x-p.prevPosition.x)/this.cameras.main.zoom;this.cameras.main.scrollY-=(p.y-p.prevPosition.y)/this.cameras.main.zoom;this.constrainCamera();}
+    });
+    this.input.on('pointerup',(p:Phaser.Input.Pointer)=>{
+      if(p.button===0&&this.trace&&this.hooks.buildType()==='conveyor'){
+        this.trace=extendTrace(this.trace,this.tileAt(p));const cost=this.simulation.linePlan(this.trace,this.hooks.toolDirection()).cost;
+        const error=this.simulation.buildConveyors(this.trace,this.hooks.toolDirection());this.cancelTrace();this.hooks.changed(error??`Convoyeurs construits : ${cost} fer.`);return;
+      }
+      const click=this.drag&&!this.drag.moved&&p.button===0;this.drag=null;if(!click)return;
+      const point=this.cameras.main.getWorldPoint(p.x,p.y),tile=this.tileAt(p),type=this.hooks.buildType();
+      if(type&&type!=='conveyor')this.hooks.changed(this.simulation.build(type,tile.x,tile.y,this.hooks.toolDirection(),this.hooks.toolFilter())??`${C.buildings[type].name} construit.`);
+      else{
+        const worker=this.simulation.state.villagers.find(v=>{const position=this.workerPosition(v);return this.assets.workerContains(v.id,point)??Math.hypot((position.x+.5)*32-point.x,(position.y+.5)*32-point.y)<8;});
+        this.hooks.select(worker?.id??this.simulation.objectAt(tile)?.id??this.simulation.beltAt(tile)?.id??null);
+      }
+      this.previewKey='';
+    });
+    this.input.on('pointerupoutside',()=>{if(this.trace){this.cancelTrace();this.hooks.changed('Tracé annulé : relâchement hors de la carte.');}this.drag=null;});
+    this.lastTime = performance.now();
+    const visibility = () => { this.lastTime = performance.now(); this.accumulator = 0; this.interpolation.reset(); this.logistics.reset(); this.assets.rebaseWorkers(); };
+    document.addEventListener('visibilitychange', visibility);
+    this.events.once('shutdown', () => document.removeEventListener('visibilitychange', visibility));
+  }
+  private constrainCamera(): void {
+    const c = this.cameras.main;
+    if (this.boundsWidth !== c.width || this.boundsHeight !== c.height || this.boundsZoom !== c.zoom) {
+      const size = C.mapSize * C.tile;
+      const x = cameraAxisBounds(size, c.width, c.zoom), y = cameraAxisBounds(size, c.height, c.zoom);
+      c.setBounds(x.start, y.start, x.size, y.size);
+      this.boundsWidth = c.width; this.boundsHeight = c.height; this.boundsZoom = c.zoom;
+    }
+    c.preRender();
+  }
+  cancelTrace():void {this.traceVersion++;this.trace=null;this.drag=null;this.previewKey='';this.hooks.traceCost(null,null);}
+  private tileAt(p:Phaser.Input.Pointer):Point {const point=this.cameras.main.getWorldPoint(p.x,p.y);return {x:Math.floor(point.x/32),y:Math.floor(point.y/32)};}
+  private updateTraceCost():void {if(this.trace){const plan=this.simulation.linePlan(this.trace,this.hooks.toolDirection());this.hooks.traceCost(plan.cost,plan.error);}}
+  workerPosition(worker: Villager) { return this.interpolation.position(worker, this.accumulator / C.step); }
+  update(): void {
+    const now = performance.now(), elapsed = (now - this.lastTime) / 1000; this.lastTime = now;
+    if (document.hidden) return;
+    if (this.renderedState !== this.simulation.state) {
+      this.renderedState = this.simulation.state; this.interpolation.reset(); this.accumulator = 0; this.buildingKey = ''; this.logistics.reset(); this.assets.reset(); this.assets.terrain(this.simulation.state.seed);this.previousView=null;this.highlightedWarehouse=null;this.inspectedId=null;this.flowInspection=null;this.interactions.trace(null);
+    }
+    this.accumulator += elapsed;
+    while (this.accumulator >= C.step) { this.interpolation.capture(this.simulation.state.villagers); this.logistics.capture(); this.simulation.step(C.step); this.accumulator -= C.step; this.hooks.tick(C.step); }
+    this.hooks.frame();
+    this.grid.setVisible(this.hooks.gridVisible() || this.hooks.buildType() !== null);
+    const camera = this.cameras.main, speed = 400 * elapsed / camera.zoom;
+    if (this.zoomAnchor && Math.abs(camera.zoom - this.targetZoom) > 0.0001) {
+      camera.preRender();
+      const before = camera.getWorldPoint(this.zoomAnchor.x, this.zoomAnchor.y);
+      camera.setZoom(camera.zoom + (this.targetZoom - camera.zoom) * (1 - Math.exp(-C.zoomSpeed * elapsed)));
+      this.constrainCamera();
+      const after = camera.getWorldPoint(this.zoomAnchor.x, this.zoomAnchor.y);
+      camera.scrollX += before.x - after.x; camera.scrollY += before.y - after.y;
+      camera.preRender();
+    }
+    const typing=!!document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName??'');
+    if (!typing&&this.keys.left.isDown) camera.scrollX -= speed;
+    if (!typing&&this.keys.right.isDown) camera.scrollX += speed;
+    if (!typing&&this.keys.up.isDown) camera.scrollY -= speed;
+    if (!typing&&this.keys.down.isDown) camera.scrollY += speed;
+    this.constrainCamera();
+    const sites = [...this.simulation.state.buildings.filter(b=>b.type==='field'&&this.simulation.state.buildings.some(m=>m.parentFieldId===b.id)),...this.simulation.sites];
+    this.assets.sync(sites, this.simulation.state.villagers);
+    const buildingKey = `${this.simulation.topologyRevision}:${this.selected}:${this.highlightedWarehouse}:${sites.length}:${sites.filter(b=>b.arm).map(b=>b.arm!.direction).join(',')}:${sites.filter(b => b.type === 'drill').map(b => b.stock! >= C.drillStorage).join(',')}`;
+    if (buildingKey !== this.buildingKey) {
+      this.buildingKey = buildingKey;
+      const g = this.buildings; g.clear();
+      for (const b of sites) {
+        const d = C.buildings[b.type], x = b.x * C.tile, y = b.y * C.tile;
+        const sprite = this.assets.building(b);
+        if (!sprite&&b.type!=='harvester') g.fillStyle(d.color).fillRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
+        if (!sprite || b.id === this.selected || b.id === this.highlightedWarehouse) g.lineStyle(b.id === this.highlightedWarehouse || b.id === this.selected ? 3 : 1, b.id === this.highlightedWarehouse ? 0xe7a329 : b.id === this.selected ? this.selectionColor : 0x5d655b).strokeRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
+        if (!sprite && b.type === 'field') {
+          g.lineStyle(2, 0x8c7c34, 0.6);
+          for (let i = 1; i < d.width; i++) g.lineBetween(x + i * C.tile, y + 7, x + i * C.tile, y + d.height * C.tile - 7);
+        }
+        if (!sprite && b.type === 'warehouse') g.lineStyle(2, 0x596354).strokeRect(x + 10, y + 10, 44, 44);
+        if (!sprite && b.type === 'deposit') g.fillStyle(0xd0b7d4).fillTriangle(x + 16, y + 5, x + 5, y + 25, x + 27, y + 25);
+        if (!sprite && b.type === 'drill') { g.lineStyle(3, b.stock! < C.drillStorage ? 0xabc4cc : 0x414951).strokeCircle(x + 16, y + 16, 8); }
+        if (!sprite && b.type === 'hall') g.fillStyle(0xe4e9ef).fillRect(x + 40, y + 36, 16, 24);
+        if(!sprite&&b.type==='harvester'){g.lineStyle(2,0x8c7c34);for(let i=1;i<3;i++)g.lineBetween(x+i*32,y+4,x+i*32,y+60);g.fillStyle(0x697568).fillRect(x+34,y+16,28,32);}
+        if (!sprite && b.type === 'house') g.fillStyle(0x736b60).fillRect(x + 25, y + 27, 14, 20);
+      }
+    }
+    this.logistics.draw(this.accumulator/C.step,this.selected);
+    this.inspectionClock+=elapsed;
+    const belt=this.simulation.state.conveyors.find(b=>b.id===this.selected);
+    if(belt&&(this.inspectedId!==this.selected||this.inspectionClock>=.25||this.inspectionRevision!==this.simulation.topologyRevision)){
+      this.inspectedId=this.selected;this.inspectionRevision=this.simulation.topologyRevision;this.inspectionClock=0;
+      this.flowInspection=inspectFlow(this.simulation,belt.id);this.hooks.flowHint(this.flowInspection.cause);this.interactions.trace(this.flowInspection);
+    }else if(!belt&&this.flowInspection){this.flowInspection=null;this.inspectedId=null;this.interactions.trace(null);}
+    const destination=this.simulation.state.buildings.find(b=>b.id===this.highlightedWarehouse);
+    if(!destination)this.highlightedWarehouse=null;
+    this.interactions.destination(destination);
+    const g = this.drawing; g.clear();
+    this.assets.beginWorkersFrame();
+    for (const v of this.simulation.state.villagers) {
+      const position = this.workerPosition(v);
+      const x = (position.x + 0.5) * C.tile, y = (position.y + 0.5) * C.tile;
+      g.fillStyle(v.fieldId === null ? 0x334f68 : 0x274d35);
+      let targetX: number | undefined, targetY: number | undefined;
+      if (v.kind === 'human') {
+        const hungry = v.food?.hungryFor !== null && v.food?.hungryFor !== undefined;
+        const targetId = hungry ? v.food?.targetId : v.phase === 'working' ? v.fieldId : null;
+        if (targetId !== null && targetId !== undefined) {
+          const site = sites.find(b => b.id === targetId);
+          const belt = site ? undefined : this.simulation.state.conveyors.find(b => b.id === targetId);
+          if (site) { const d = C.buildings[site.type]; targetX = (site.x+d.width/2)*C.tile; targetY = (site.y+d.height/2)*C.tile; }
+          else if (belt) { targetX = (belt.x+.5)*C.tile; targetY = (belt.y+.5)*C.tile; }
+        }
+      }
+      const sprite = this.assets.worker(v, position, elapsed, targetX, targetY);
+      if (!sprite) { if (v.kind === 'robot') g.fillRect(x - 6, y - 6, 12, 12); else g.fillCircle(x, y, 6); }
+      if (!sprite || v.id === this.selected) g.lineStyle(v.id === this.selected ? 3 : 1, v.id === this.selected ? 0xe7a329 : 0xffffff).strokeCircle(x, y, 6);
+      const cargo = this.assets.cargo(v, position);
+      if (v.cargo && !cargo) g.fillStyle(v.cargoType === 'iron' ? 0x9c6f9e : 0xe9c344).fillRect(x + 4, y - 9, 6, 6);
+      if(v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined)g.lineStyle(2,0xc34638).strokeCircle(x,y,9);
+      if (v.phase === 'working'&&v.food?.hungryFor==null) g.fillStyle(0x274d35).fillRect(x - 9, y + 9, 18 * v.work / C.harvestSeconds, 3);
+    }
+    const type=this.hooks.buildType(),p=this.input.activePointer,tile=this.tileAt(p);
+    if(type==='conveyor'){
+      const traceKey=`trace:${this.traceVersion}:${tile.x}:${tile.y}:${this.hooks.toolDirection()}:${this.simulation.topologyRevision}:${this.simulation.state.iron}`;if(traceKey===this.previewKey)return;this.previewKey=traceKey;
+      this.preview.clear();const path=this.trace??[tile],plan=this.simulation.linePlan(path,this.hooks.toolDirection());
+      for(const cell of plan.cells){const x=cell.point.x*32,y=cell.point.y*32,dir=DIRECTIONS[cell.direction],side={x:-dir.y,y:dir.x};
+        this.preview.fillStyle(cell.valid&&this.simulation.state.iron>=plan.cost?0x376b46:0xc34638,.45).fillRect(x,y,32,32);
+        this.preview.lineStyle(2,0x23332c).lineBetween(x+16-dir.x*8,y+16-dir.y*8,x+16+dir.x*10,y+16+dir.y*10);
+        this.preview.fillStyle(0x23332c).fillTriangle(x+16+dir.x*12,y+16+dir.y*12,x+16+dir.x*4+side.x*4,y+16+dir.y*4+side.y*4,x+16+dir.x*4-side.x*4,y+16+dir.y*4-side.y*4);
+      }
+      if(this.trace)this.updateTraceCost();return;
+    }
+    const key=`${type}:${tile.x}:${tile.y}:${this.hooks.toolDirection()}:${this.simulation.state.gold}:${this.simulation.state.iron}:${this.simulation.topologyRevision}:${this.simulation.state.villagers.map(v=>`${Math.round(v.x)},${Math.round(v.y)}`).join(';')}`;
+    if(key!==this.previewKey){this.previewKey=key;this.preview.clear();
+      if(type&&p.x>=0&&p.y>=0&&p.x<this.cameras.main.width&&p.y<this.cameras.main.height){
+        const d=C.buildings[type],valid=!this.simulation.placementError(type,tile.x,tile.y);
+        const anchor=type==='harvester'?this.simulation.state.buildings.find(b=>b.type==='field'&&contains(b,tile))??tile:tile;
+        this.preview.fillStyle(valid?0x376b46:0xc34638,.4).fillRect(anchor.x*32,anchor.y*32,d.width*32,d.height*32);
+        if(type==='inserter'){const out=adjacent(tile,this.hooks.toolDirection()),input=adjacent(tile,((this.hooks.toolDirection()+2)%4) as Direction);
+          this.preview.lineStyle(3,0x263e35).lineBetween((input.x+.5)*32,(input.y+.5)*32,(out.x+.5)*32,(out.y+.5)*32);
+          this.preview.fillStyle(0x448749).fillCircle((input.x+.5)*32,(input.y+.5)*32,5);
+          this.preview.fillStyle(0x426e9b).fillCircle((out.x+.5)*32,(out.y+.5)*32,5);
+        }
+      }
+    }
+  }
+}
+
+=================== src/game/storage.test.ts ===================
+import { legacySimulation } from './test-helpers';
+import { describe, expect, it } from 'vitest';
+import { Simulation } from './model';
+import { decodeSave, loadGame, saveGame, SAVE_KEY, type StorageLike } from './storage';
+const memory = (): StorageLike => { const data = new Map<string, string>(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => { data.set(key, value); } }; };
+describe('LocalStorage', () => {
+  it('restaure toutes les données et le travail en cours sans progression hors ligne', () => {
+    const s = legacySimulation(), storage = memory(); s.build('field', 23, 19); s.assign(4); s.state.autoBirth = true;
+    for (let i = 0; i < 85; i++) s.step(0.1);
+    expect(saveGame(storage, s.state)).toBe(true);
+    const loaded = loadGame(storage); expect(loaded.warning).toBe(''); expect(loaded.state).toEqual(s.state);
+    const restored = new Simulation(loaded.state!); s.step(0.1); restored.step(0.1); expect(restored.state).toEqual(s.state);
+  });
+  it('démarre sans sauvegarde et refuse les données invalides', () => {
+    const storage = memory(); expect(loadGame(storage).state).toBeNull();
+    for (const raw of ['{', 'null', '{}', '{"version":2}', JSON.stringify({ ...legacySimulation().state, wheat: -1 })]) {
+      storage.setItem(SAVE_KEY, raw); expect(loadGame(storage).state).toBeNull(); expect(loadGame(storage).warning).not.toBe('');
+    }
+  });
+  it('refuse les chevauchements, références orphelines et chemins hors de la carte', () => {
+    const s = legacySimulation(); s.state.buildings.push({ id: 8, type: 'house', x: 18, y: 18 });
+    expect(decodeSave(JSON.stringify(s.state))).toBeNull(); s.state.buildings.pop();
+    s.state.villagers[0].fieldId = 999; expect(decodeSave(JSON.stringify(s.state))).toBeNull();
+    s.state.villagers[0].fieldId = null; s.state.villagers[0].path = [{ x: 100, y: 0 }]; expect(decodeSave(JSON.stringify(s.state))).toBeNull();
+  });
+  it('signale un stockage indisponible ou plein sans planter', () => {
+    const storage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('full'); } };
+    expect(loadGame(storage).warning).not.toBe(''); expect(saveGame(storage, legacySimulation().state)).toBe(false);
+  });
+});
+
+=================== src/game/storage.ts ===================
+import { DEFAULT_HOUSE_VARIANT, isHouseVariant, legacyHouseVariant } from './house-appearance';
+import { newFood } from './food';
+import { inMap, type TransportItem } from './automation';
+import { CONFIG as C } from './config';
+import { Simulation, contains, walkable, createDeposits, perimeter, reachable, type State } from './model';
+export const SAVE_KEY = 'villaze-v01';
+export interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+const integer = (n: unknown): n is number => finite(n) && Number.isSafeInteger(n);
+export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFAULT_HOUSE_VARIANT]): State | null {
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.version === 1 && Array.isArray(parsed.buildings) && Array.isArray(parsed.villagers)) {
+      parsed.version = 2; parsed.iron = 0;
+      parsed.deposits = createDeposits(parsed.buildings, parsed.villagers);
+      for (const v of parsed.villagers) { v.cargoType = 'wheat'; v.path = []; }
+    }
+    if (parsed?.version === 2 && Array.isArray(parsed.villagers)) {
+      parsed.version = 3; parsed.shortage = false; parsed.famineClock = 0; parsed.deathClock = 0; parsed.rescueClock = 0; parsed.lostCargo = { wheat: 0, iron: 0 };
+      for (const v of parsed.villagers) v.kind = 'human';
+    }
+    if (parsed?.version === 3 && parsed.seed === undefined) parsed.seed = 0;
+    if (parsed?.version === 3 && Array.isArray(parsed.villagers)) {
+      const hallId = parsed.buildings?.find((b: {type: string}) => b.type === 'hall')?.id;
+      for (const v of parsed.villagers) {
+        if (v.deliveryId === undefined) v.deliveryId = v.cargo ? hallId : null;
+        if (v.problem === undefined) v.problem = null;
+      }
+    }
+    if(parsed?.version===3&&Array.isArray(parsed.buildings)&&Array.isArray(parsed.villagers)&&Array.isArray(parsed.deposits)){
+      parsed.version=4;parsed.conveyors=[];parsed.shortage=false;parsed.famineClock=0;parsed.deathClock=0;
+      for(const v of parsed.villagers)v.food=v.kind==='human'?newFood():null;
+      for(const b of parsed.buildings)if(b.type==='warehouse')b.minimumFood=0;
+      parsed.deposits=createDeposits(parsed.buildings,parsed.villagers,parsed.seed??0,parsed.deposits,[C.depositDistances[0],C.depositDistances[2],C.depositDistances[4],C.depositDistances[1],C.depositDistances[3]]);
+    }
+    if(parsed?.version===4)parsed.version=5;
+    const s: State = parsed;
+    if (!s || s.version !== 5 || !integer(s.gold) || !integer(s.wheat) || !integer(s.iron) || !integer(s.nextId) || typeof s.autoBirth !== 'boolean') return null;
+    if (!integer(s.seed) || s.seed > 0xffffffff || typeof s.shortage !== 'boolean' || ![s.famineClock, s.deathClock, s.rescueClock].every(finite) || s.rescueClock > C.rescueSeconds || !s.lostCargo || !integer(s.lostCargo.wheat) || !integer(s.lostCargo.iron)) return null;
+    if (![s.birthClock, s.foodClock, s.taxClock].every(finite) || s.birthClock > C.birthSeconds || s.foodClock >= C.foodSeconds || s.taxClock >= C.taxSeconds) return null;
+    if (!Array.isArray(s.buildings) || !s.buildings.length || s.buildings.length > 2*C.mapSize ** 2 || !Array.isArray(s.villagers)) return null;
+    const warehouses = s.buildings.filter(b => b?.type === 'warehouse').sort((a,b) => a.id - b.id);
+    let nextNumber = Math.max(0, ...warehouses.map(b => b.warehouseNumber ?? 0)) + 1;
+    for (const b of warehouses) if (b.warehouseNumber === undefined) b.warehouseNumber = nextNumber++;
+    if (s.nextWarehouseNumber === undefined) s.nextWarehouseNumber = nextNumber;
+    if (!integer(s.nextWarehouseNumber) || s.nextWarehouseNumber < nextNumber) return null;
+    const warehouseNumbers = new Set<number>();
+    const ids = new Set<number>();
+    for (const b of s.buildings) {
+      if (!b || !['hall', 'house', 'field', 'drill', 'warehouse', 'inserter', 'harvester'].includes(b.type) || !integer(b.x) || !integer(b.y) || !integer(b.id) || ids.has(b.id)) return null;
+      ids.add(b.id);
+      if(b.demolishing!==undefined&&(typeof b.demolishing!=='boolean'||b.type==='hall'))return null;
+      if (['drill','harvester'].includes(b.type) && (!integer(b.stock) || b.stock > (b.type==='harvester'?C.harvesterStorage:C.drillStorage) || !finite(b.productionClock) || b.productionClock >= (b.type==='harvester'?C.harvesterSeconds:C.drillSeconds))) return null;
+      if (b.type === 'warehouse' && (!b.inventory || !integer(b.inventory.wheat) || !integer(b.inventory.iron) || b.inventory.wheat + b.inventory.iron > C.warehouseCapacity)) return null;
+      if(b.type==='warehouse'&&(!integer(b.minimumFood)||b.minimumFood>C.warehouseCapacity))return null;
+      if(b.type==='harvester'&&!s.buildings.some(f=>f.id===b.parentFieldId&&f.type==='field'&&f.x===b.x&&f.y===b.y))return null;
+      if(b.type==='harvester'&&s.buildings.filter(m=>m.parentFieldId===b.parentFieldId).length!==1)return null;
+      if (b.type === 'warehouse') {
+        if (!integer(b.warehouseNumber) || b.warehouseNumber < 1 || warehouseNumbers.has(b.warehouseNumber)) return null;
+        warehouseNumbers.add(b.warehouseNumber);
+      }
+      const d = C.buildings[b.type];
+      if (b.x + d.width > C.mapSize || b.y + d.height > C.mapSize) return null;
+      for (let x = b.x; x < b.x + d.width; x++) for (let y = b.y; y < b.y + d.height; y++) {
+        if (s.buildings.some(other => other !== b && contains(other, { x, y }) && !(b.type==='harvester'&&b.parentFieldId===other.id || other.type==='harvester'&&other.parentFieldId===b.id))) return null;
+      }
+    }
+    if (s.buildings.filter(b => b.type === 'hall').length !== 1 || s.villagers.filter(v => v.kind === 'human').length > new Simulation(s).capacity) return null;
+    if (!Array.isArray(s.deposits) || s.deposits.length < 3 || s.deposits.length > C.depositDistances.length) return null;
+    for (const d of s.deposits) {
+      if (!d || d.type !== 'deposit' || !Number.isSafeInteger(d.id) || d.id >= 0 || ids.has(d.id) || !integer(d.x) || !integer(d.y) || d.x >= C.mapSize || d.y >= C.mapSize) return null;
+      if (s.buildings.some(b => contains(b, d) && b.type !== 'drill') || s.deposits.some(other => other !== d && other.x === d.x && other.y === d.y)) return null;
+      ids.add(d.id);
+    }
+    if (s.buildings.some(b => b.type === 'drill' && !s.deposits.some(d => d.x === b.x && d.y === b.y))) return null;
+    const simulation = new Simulation(s), sites = simulation.sites;
+    const access = perimeter(simulation.hall, sites);
+    if (!access.length) return null;
+    const canReach = reachable(access[0], sites);
+    if (sites.some(b => !perimeter(b, sites).some(canReach))) return null;
+    for (const b of [...s.buildings, ...s.deposits]) if (b.destinationId !== undefined && !s.buildings.some(d => d.id === b.destinationId && ['hall', 'warehouse'].includes(d.type))) return null;
+    const direction=(value:unknown)=>integer(value)&&value<4;
+    const item=(value:TransportItem|null)=>{
+      if(value===null)return true;
+      if(!value||typeof value!=='object')return false;
+      if(!integer(value.id)||ids.has(value.id)||!['iron','wheat'].includes(value.resource)||!finite(value.progress)||value.progress>1||!direction(value.entry))return false;
+      ids.add(value.id);return true;
+    };
+    if(!Array.isArray(s.conveyors)||s.conveyors.length>C.mapSize**2)return null;
+    const beltCells=new Set<number>();
+    for(const belt of s.conveyors){
+      if(!belt||!inMap(belt)||!integer(belt.id)||ids.has(belt.id)||!direction(belt.direction)||!Number.isInteger(belt.inputCursor)||belt.inputCursor< -1||belt.inputCursor>=C.mapSize**2||!walkable(belt,sites))return null;
+      if(belt.demolishing!==undefined&&typeof belt.demolishing!=='boolean')return null;
+      const key=belt.y*C.mapSize+belt.x;if(beltCells.has(key))return null;beltCells.add(key);ids.add(belt.id);
+      if(belt.item!==null&&!belt.item || !item(belt.item))return null;
+    }
+    for(const b of s.buildings)if(b.type==='inserter'){
+      const arm=b.arm;if(!arm||!direction(arm.direction)||!['all','wheat','iron'].includes(arm.filter)||!['idle','loaded','returning'].includes(arm.phase)||!['wheat','iron'].includes(arm.lastResource)||!finite(arm.progress)||arm.progress>1||!item(arm.item))return null;
+      if((arm.phase==='loaded')!==!!arm.item||arm.phase==='loaded'&&arm.progress>.5||arm.phase==='returning'&&arm.progress<.5||arm.phase==='idle'&&arm.progress!==0)return null;
+    }
+    const reserved=new Map<number,number>();
+    for (const v of s.villagers) {
+      if (!v || !['human', 'robot'].includes(v.kind) || !integer(v.id) || ids.has(v.id) || !finite(v.x) || !finite(v.y) || v.x >= C.mapSize || v.y >= C.mapSize || !['idle', 'outbound', 'working', 'returning'].includes(v.phase)) return null;
+      ids.add(v.id);
+      if(v.kind==='robot'){if(v.food!==null)return null;}
+      else{
+        const f=v.food;
+        if(!f||!finite(f.mealClock)||f.hungryFor!==null&&(!finite(f.hungryFor)||f.hungryFor>=C.famineGrace)||!finite(f.retry)||!Array.isArray(f.path)||f.path.length>C.mapSize**2)return null;
+        if(f.path.some(p=>!p||!integer(p.x)||!integer(p.y)||!walkable(p,sites)))return null;
+        if(f.targetId!==null){if(f.hungryFor===null||!s.buildings.some(b=>b.id===f.targetId&&['hall','warehouse'].includes(b.type)))return null;reserved.set(f.targetId,(reserved.get(f.targetId)??0)+1);}
+      }
+      if (![null, 'full', 'unreachable'].includes(v.problem) || v.deliveryId !== null && !s.buildings.some(b => b.id === v.deliveryId && ['hall', 'warehouse'].includes(b.type))) return null;
+      if (![v.work, v.idle].every(finite) || v.work > C.harvestSeconds || !integer(v.cargo) || v.cargo > Math.max(3, C.transportCapacity) || !['wheat', 'iron'].includes(v.cargoType)) return null;
+      if (v.fieldId !== null && !simulation.worksite(v.fieldId)) return null;
+      if ((v.phase === 'working' || v.phase === 'outbound') && v.fieldId === null) return null;
+      if (!Array.isArray(v.path) || v.path.length > C.mapSize ** 2 || !walkable({ x: Math.round(v.x), y: Math.round(v.y) }, sites)) return null;
+      for (const p of v.path) if (!p || !integer(p.x) || !integer(p.y) || !walkable(p, sites)) return null;
+    }
+    for(const [id,count] of reserved){const b=s.buildings.find(b=>b.id===id)!;if(count>(b.type==='hall'?s.wheat:b.inventory!.wheat))return null;}
+    if ([...ids].some(id => id >= s.nextId) || [...sites,...s.conveyors.map(b=>({id:b.id,type:'inserter' as const,x:b.x,y:b.y}))].some(b => s.villagers.filter(v => v.fieldId === b.id).length > simulation.workerLimit(b))) return null;
+    // Visual migration only; missing files do not invalidate or reroll a saved name.
+    for (const b of s.buildings) if (b.type === 'house' && !isHouseVariant(b.houseVariant)) {
+      b.houseVariant = legacyHouseVariant(s.seed, b, houseVariants);
+    }
+    return s;
+  } catch { return null; }
+}
+export function loadGame(storage: StorageLike, houseVariants?: readonly string[]): { state: State | null; warning: string } {
+  try {
+    const raw = storage.getItem(SAVE_KEY);
+    if (!raw) return { state: null, warning: '' };
+    const state = decodeSave(raw, houseVariants);
+    return { state, warning: state ? '' : 'Sauvegarde incompatible ou endommagée : nouvelle partie.' };
+  } catch { return { state: null, warning: 'LocalStorage indisponible : la partie ne pourra pas être sauvegardée.' }; }
+}
+export function saveGame(storage: StorageLike, state: State): boolean {
+  try { storage.setItem(SAVE_KEY, JSON.stringify(state)); return true; } catch { return false; }
+}
+
+=================== src/main.ts ===================
+import Phaser from 'phaser';
+import { CONFIG as C, type Buildable } from './game/config';
+import { Simulation } from './game/model';
+import { loadGame, saveGame } from './game/storage';
+import { HOUSE_VARIANTS } from './game/house-catalog';
+import { VillageScene } from './game/scene';
+import { buildingLabel } from './game/labels';
+import { loadGridPreference, saveGridPreference } from './game/preferences';
+import {selectionPanel} from './ui/panels';
+import {DIRECTION_NAMES,type Direction,type Resource} from './game/automation';
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/600.css';
+import '@fontsource/pixelify-sans/700.css';
+import { uiColor } from './ui/theme';
+import { ResourceHud } from './ui/hud';
+import { constructionButtons, updateConstruction } from './ui/construction';
+import './style.css';
+
+let storage: Storage;
+try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error(); }, setItem() { throw new Error(); } } as unknown as Storage; }
+const loaded = loadGame(storage, HOUSE_VARIANTS);
+let gridVisible = loadGridPreference(storage);
+const simulation = new Simulation(loaded.state ?? undefined);
+let buildType: Buildable | 'conveyor' | null = null, selected: number | null = 1;
+let constructionDirection:Direction=0;
+let constructionFilter:Resource|'all'='all';
+let demolitionReview:number|null=null;
+let saveClock = 0, uiClock = 0, saveFailed = false;
+const app = document.querySelector<HTMLDivElement>('#app')!;
+app.innerHTML = `
+  <header><div class="brand"><h1>Villaze</h1><p>Colonie industrielle</p></div><div id="resources" aria-label="Ressources et population" aria-live="off"></div><div class="reset-control"><button id="reset" class="danger">Réinitialiser</button></div></header>
+  <main><div id="game"></div><aside aria-label="Commandes du village">
+    <section><h2>Construire</h2><div class="construction">
+      ${constructionButtons()}
+      <button id="cancel" hidden>Annuler (Échap)</button></div>
+      <p id="placement-help">Cliquer sur un bâtiment pour le sélectionner.</p>
+    <p id="construction-cost" aria-live="polite"></p></section><section id="selection"></section>
+    <label class="controls"><input id="grid-visible" type="checkbox" ${gridVisible ? 'checked' : ''}> Afficher le quadrillage</label>
+    <p class="controls">Caméra : flèches ou glisser. Molette : zoom.</p>
+    <p id="famine" role="alert"></p><p id="message" role="status"></p><p id="storage-warning" role="alert"></p>
+  </aside></main>
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog"><p class="eyebrow">Gestion de la colonie</p><h2 id="reset-title">Réinitialiser la partie ?</h2>
+    <p id="reset-description">Toute la progression sera perdue. Cette action est irréversible.</p>
+    <div class="dialog-actions"><button value="cancel" autofocus>Conserver la partie</button><button value="reset" class="danger">Réinitialiser la partie</button></div></form>
+  </dialog><div id="ui-tooltip" role="tooltip" hidden></div>`;
+const resources = document.querySelector<HTMLDivElement>('#resources')!;
+const hud = new ResourceHud(resources);
+const selection = document.querySelector<HTMLElement>('#selection')!;
+const message = document.querySelector<HTMLElement>('#message')!;
+message.textContent = loaded.warning;
+message.dataset.tone = loaded.warning ? 'danger' : 'neutral';
+function persist(): void {
+  saveFailed = !saveGame(storage, simulation.state);
+  setText(document.querySelector('#storage-warning')!, saveFailed ? 'Sauvegarde impossible : vérifiez que le stockage local est autorisé et disponible.' : '');
+}
+let lastSelectionHtml = '';
+let renderedSelection:number|null=null;
+function setText(element: Element, value: string): void { if (element.textContent !== value) element.textContent = value; }
+function refresh(): void {
+  const s = simulation.state;
+  if(selected!==null&&!s.buildings.some(b=>b.id===selected)&&!s.deposits.some(b=>b.id===selected)&&!s.conveyors.some(b=>b.id===selected)&&!s.villagers.some(v=>v.id===selected)){selected=null;scene.selected=null;scene.highlightedWarehouse=null;demolitionReview=null;}
+  hud.update(simulation);
+  updateConstruction(app, s);
+  const hungry=simulation.humans.filter(v=>v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined);
+  setText(document.querySelector('#famine')!, hungry.length ? `Pénurie de blé — ${hungry.length} humain(s) affamé(s). Décès possible dans ${Math.max(0,Math.ceil(C.famineGrace-s.famineClock))} s. Pertes : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.` : (s.lostCargo.wheat+s.lostCargo.iron?`Pertes de famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.`:''));
+  document.querySelector('#cancel')!.toggleAttribute('hidden', !buildType);
+  setText(document.querySelector('#placement-help')!, buildType==='conveyor'?`Glisser pour tracer. R : orientation ${DIRECTION_NAMES[constructionDirection]}. Bouton droit ou flèches : caméra.`:buildType==='inserter'?`Cliquer pour placer. R : sortie ${DIRECTION_NAMES[constructionDirection]}.`:buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : 'Cliquer sur un bâtiment pour le sélectionner.');
+  document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b => { const pressed = String(b.dataset.build === buildType); if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed); });
+  const html=selectionPanel(simulation,selected,demolitionReview===selected)+(scene.hasPreviousView?'<button id="return-view">Revenir au cadrage précédent</button>':'');
+  const destinationInput=selection.querySelector<HTMLSelectElement>('#destination');
+  const obsoleteDestination=!!destinationInput&&!s.buildings.some(b=>b.id===Number(destinationInput.value)&&['hall','warehouse'].includes(b.type)&&!b.demolishing);
+  if (lastSelectionHtml !== html && (renderedSelection!==selected||obsoleteDestination||!['destination','minimum-food','arm-filter'].includes(document.activeElement?.id??''))) {
+    renderedSelection=selected;
+    lastSelectionHtml = html;
+    const activeId = document.activeElement?.id;
+    const open=selection.querySelector<HTMLDetailsElement>('#destination-list')?.open;
+    selection.innerHTML = html;
+    if(open){const details=selection.querySelector<HTMLDetailsElement>('#destination-list');if(details)details.open=true;}
+    if (activeId&&!obsoleteDestination) document.getElementById(activeId)?.focus({ preventScroll: true });
+  }
+  const flow=selection.querySelector('#flow-hint');if(flow)setText(flow,scene.inspectionId===selected?scene.flowInspection?.cause??'':'');
+}
+function changed(text?: string): void { if (text) { message.textContent = text; message.dataset.tone = /impossible|insuffisant|manque|pas assez|déjà|bloqué|refus|endommag|inaccessible|entier entre/i.test(text) ? 'danger' : 'success'; } persist(); refresh(); }
+const scene = new VillageScene(simulation, {
+  buildType: () => buildType,
+  gridVisible: () => gridVisible,
+  toolDirection:()=>constructionDirection,
+  toolFilter:()=>constructionFilter,
+  flowHint(text){const p=selection.querySelector('#flow-hint');if(p)setText(p,text);},
+  sampleTool(template){scene.cancelTrace();demolitionReview=null;buildType=template.type;constructionDirection=template.direction;constructionFilter=template.filter;selected=null;scene.selected=null;scene.highlightedWarehouse=null;refresh();},
+  rotateTool(){constructionDirection=((constructionDirection+1)%4) as Direction;refresh();},
+  traceCost(cost,error){setText(document.querySelector('#construction-cost')!,cost===null?'':`Coût du tracé : ${cost} fer${error?` — ${error}`:''}`);},
+  select(id) { demolitionReview=null;selected = id; scene.selected = id; scene.highlightedWarehouse = null; buildType = null; refresh(); },
+  changed,
+  tick(dt) {
+    saveClock += dt; uiClock += dt;
+  },
+  frame() {
+    if (saveClock >= C.autosaveSeconds) { saveClock %= C.autosaveSeconds; persist(); }
+    if (uiClock >= 0.25) { uiClock %= 0.25; refresh(); }
+  },
+});
+new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: uiColor('void'),
+  scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+  render: { antialias: false, pixelArt: true }, scene: [scene],
+});
+app.addEventListener('click', event => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!button) return;
+  if (button.dataset.build) { demolitionReview=null;constructionFilter='all';scene.cancelTrace(); buildType = button.dataset.build as Buildable|'conveyor'; selected = null; scene.selected = null; scene.highlightedWarehouse = null; message.textContent = ''; refresh(); return; }
+  if(button.dataset.centerDestination){scene.centerDestination(Number(button.dataset.centerDestination));refresh();return;}
+  switch (button.id) {
+    case 'cancel': buildType = null; scene.cancelTrace(); refresh(); break;
+    case 'recover-belt': if(selected!==null)changed(simulation.recoverConveyor(selected)??'Un travailleur va récupérer la ressource et la livrer.');break;
+    case 'remove-belt':case 'remove-machine':if(event.detail<=1){demolitionReview=selected;refresh();}break;
+    case 'dismiss-demolition':demolitionReview=null;refresh();break;
+    case 'confirm-demolition':{
+      const id=Number(button.dataset.demolitionId);
+      if(event.detail>1||id!==demolitionReview||id!==selected)break;
+      const expected={wheat:Number(button.dataset.wheat),iron:Number(button.dataset.iron),reserved:Number(button.dataset.reserved),missingPlaces:Number(button.dataset.missing)};
+      const error=simulation.demolish(id,true,expected);demolitionReview=error?id:null;
+      if(!error){selected=null;scene.selected=null;scene.highlightedWarehouse=null;}
+      changed(error??'Démontage validé. Les ressources restent transportées physiquement.');break;
+    }
+    case 'cancel-demolition':if(selected!==null)changed(simulation.cancelDemolition(selected)??'Démontage annulé.');break;
+    case 'center-destination':{const input=selection.querySelector<HTMLSelectElement>('#destination');if(input)scene.centerDestination(Number(input.value));refresh();break;}
+    case 'return-view':scene.returnView();refresh();break;
+    case 'rotate-arm':if(selected!==null)changed(simulation.rotateArm(selected)??'Orientation modifiée.');break;
+    case 'rescue': changed(simulation.rescue() ?? 'Robot de secours récupéré.'); break;
+    case 'spawn': changed(simulation.spawn() ?? 'Un villageois rejoint le village.'); break;
+    case 'assign': if (selected !== null) changed(simulation.assign(selected) ? 'Villageois affecté.' : 'Affectation impossible.'); break;
+    case 'unassign': if (selected !== null) { simulation.unassign(selected); changed('Villageois désaffecté. La récolte transportée sera déposée.'); } break;
+    case 'reset':
+      document.querySelector<HTMLDialogElement>('#reset-dialog')!.showModal();
+      break;
+  }
+});
+function highlightDestination(value: string): void {
+  const id = Number(value);
+  scene.highlightedWarehouse = simulation.state.buildings.some(b => b.id === id && ['hall','warehouse'].includes(b.type)) ? id : null;
+}
+selection.addEventListener('pointerover', event => {
+  const row=(event.target as HTMLElement).closest<HTMLElement>('[data-locate]');if(row)highlightDestination(row.dataset.locate!);
+  const option = (event.target as HTMLElement).closest<HTMLOptionElement>('#destination option');
+  if (option) highlightDestination(option.value);
+});
+selection.addEventListener('pointerleave', () => { scene.highlightedWarehouse = null; });
+selection.addEventListener('focusin', event => {
+  const row=(event.target as HTMLElement).closest<HTMLElement>('[data-locate]');if(row)highlightDestination(row.dataset.locate!);
+  if ((event.target as HTMLElement).id === 'destination') highlightDestination((event.target as HTMLSelectElement).value);
+});
+selection.addEventListener('input', event => {
+  if ((event.target as HTMLElement).id === 'destination') highlightDestination((event.target as HTMLSelectElement).value);
+});
+selection.addEventListener('toggle',event=>{const target=event.target as HTMLDetailsElement;if(target.id==='destination-list'&&target.isConnected&&!target.open)scene.highlightedWarehouse=null;},true);
+selection.addEventListener('focusout', () => { scene.highlightedWarehouse = null; });
+app.addEventListener('change', event => {
+  if((event.target as HTMLElement).id==='minimum-food'&&selected!==null){const input=event.target as HTMLInputElement;const valid=simulation.setMinimumFood(selected,Number(input.value));input.blur();changed(valid?'Réserve alimentaire minimale enregistrée.':'Réserve minimale : entier entre 0 et 40.');}
+  if((event.target as HTMLElement).id==='arm-filter'&&selected!==null){const input=event.target as HTMLSelectElement;simulation.setArmFilter(selected,input.value as Resource|'all');input.blur();changed('Filtre enregistré.');}
+  if ((event.target as HTMLElement).id === 'grid-visible') {
+    gridVisible = (event.target as HTMLInputElement).checked;
+    if (!saveGridPreference(storage, gridVisible)) message.textContent = 'Préférence de quadrillage non enregistrée : stockage indisponible.';
+  }
+  if ((event.target as HTMLElement).id === 'destination' && selected !== null) { simulation.setDestination(selected, Number((event.target as HTMLSelectElement).value)); (event.target as HTMLSelectElement).blur(); changed('Destination modifiée pour les prochaines cargaisons.'); }
+  if ((event.target as HTMLElement).id === 'auto-birth') {
+    simulation.state.autoBirth = (event.target as HTMLInputElement).checked;
+    simulation.state.birthClock = 0; changed();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+window.addEventListener('pagehide', persist);
+refresh();
+
+const resetDialog = document.querySelector<HTMLDialogElement>('#reset-dialog')!;
+resetDialog.addEventListener('close', () => {
+  if (resetDialog.returnValue === 'reset') {
+    simulation.state = new Simulation().state; simulation.rates.reset(); scene.cancelTrace(); selected = 1; scene.selected = 1; buildType = null;
+    changed('Nouvelle partie.');
+  }
+  resetDialog.returnValue = '';
+  document.querySelector<HTMLButtonElement>('#reset')!.focus({ preventScroll: true });
+});
+// One dark tooltip shared by mouse and keyboard users, kept inside the viewport.
+const tooltip = document.querySelector<HTMLElement>('#ui-tooltip')!;
+function hideTooltip(): void { tooltip.hidden = true; }
+function showTooltip(target: HTMLElement): void {
+  const text = target.dataset.tooltip; if (!text) return;
+  if (!target.hasAttribute('aria-describedby')) target.setAttribute('aria-describedby', 'ui-tooltip');
+  tooltip.textContent = text; tooltip.hidden = false;
+  const rect = target.getBoundingClientRect(), box = tooltip.getBoundingClientRect();
+  tooltip.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - box.width - 8))}px`;
+  tooltip.style.top = `${rect.bottom + box.height + 8 < innerHeight ? rect.bottom + 8 : Math.max(8, rect.top - box.height - 8)}px`;
+}
+app.addEventListener('mouseover', event => { const target = (event.target as HTMLElement).closest<HTMLElement>('[data-tooltip]'); if (target) showTooltip(target); });
+app.addEventListener('mouseout', hideTooltip);
+app.addEventListener('focusin', event => { const target = (event.target as HTMLElement).closest<HTMLElement>('[data-tooltip]'); if (target) showTooltip(target); });
+app.addEventListener('focusout', hideTooltip);
+window.addEventListener('resize', hideTooltip);
+window.addEventListener('scroll', hideTooltip, true);
+
+=================== src/style.css ===================
+:root {
+  color-scheme: dark;
+  --color-void: #091729;
+  --color-panel: #101D30;
+  --color-header: #0B1524;
+  --color-button: #1B304B;
+  --color-hover: #284463;
+  --color-border: #345273;
+  --color-text: #E2ECF5;
+  --color-muted: #9AAFC5;
+  --color-accent: #54D6E8;
+  --color-gold: #F4C95D;
+  --color-wheat: #D9B66F;
+  --color-iron: #A9BDD2;
+  --color-success: #69C58C;
+  --color-danger: #EF7373;
+  --color-shadow: #060F1C;
+  --color-disabled: #142237;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--color-text);
+  background: var(--color-void);
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--color-border) var(--color-header); }
+body { margin: 0; }
+#app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: var(--color-void); }
+header { min-height: 80px; padding: 10px 20px; display: grid; grid-template-columns: 152px minmax(0, 1fr) 158px; align-items: center; gap: 24px; background: var(--color-header); border-bottom: 1px solid var(--color-border); }
+h1 { margin: 0; color: var(--color-accent); font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: 1px; }
+.brand p { margin: 4px 0 0; font-size: 15px; color: var(--color-muted); }
+#resources { display: grid; grid-template-columns: repeat(3, 168px) minmax(280px, 1fr); gap: 16px; align-items: center; min-width: 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+.resource { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; padding-left: 12px; border-left: 2px solid currentColor; cursor: help; white-space: nowrap; }
+.resource b { font-size: 18px; font-weight: 600; text-align: right; }
+.resource small { grid-column: 1 / -1; }
+[data-resource="gold"], [data-cost="gold"] { color: var(--color-gold); }
+[data-resource="wheat"], [data-cost="wheat"] { color: var(--color-wheat); }
+[data-resource="iron"], [data-cost="iron"] { color: var(--color-iron); }
+#resources small { display: block; color: var(--color-muted); font-size: 15px; line-height: 1.4; font-weight: 400; }
+#resources [data-trend="positive"] { color: var(--color-success); }
+#resources [data-trend="negative"] { color: var(--color-danger); }
+.population { padding-left: 12px; border-left: 1px solid var(--color-border); white-space: nowrap; }
+.population strong { font-size: 18px; font-weight: 400; }
+.reset-control { border-left: 1px solid var(--color-border); padding-left: 20px; }
+main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+#game { min-width: 0; min-height: 0; overflow: hidden; touch-action: none; background: var(--color-void); }
+canvas { display: block; image-rendering: pixelated; background: var(--color-void); }
+aside { min-width: 0; padding: 18px; background: var(--color-panel); border-left: 1px solid var(--color-border); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+section { margin-bottom: 18px; }
+section + section { padding-top: 16px; border-top: 1px solid var(--color-border); }
+h2 { font-size: 21px; font-weight: 600; line-height: 1.2; margin: 0 0 12px; overflow-wrap: anywhere; }
+p { margin: 9px 0; line-height: 1.45; }
+button, input, select { font: inherit; color: var(--color-text); border-radius: 0; }
+button { min-height: 38px; padding: 7px 10px; border: 1px solid var(--color-border); border-bottom-width: 3px; background: var(--color-button); box-shadow: inset 0 1px var(--color-hover), 0 1px var(--color-shadow); font-size: 17px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--color-hover); border-color: var(--color-muted); }
+button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px var(--color-shadow); border-bottom-width: 1px; padding-bottom: 9px; }
+button[aria-pressed="true"] { background: var(--color-hover); border-color: var(--color-accent); box-shadow: inset 3px 0 var(--color-accent), inset 0 1px var(--color-border); }
+button:disabled { background: var(--color-disabled); color: var(--color-muted); border-color: var(--color-border); box-shadow: none; cursor: not-allowed; }
+button:disabled [data-cost] { color: var(--color-muted); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+button.danger, #confirm-demolition, #remove-machine, #remove-belt { color: var(--color-danger); }
+button.danger:hover:not(:disabled), #confirm-demolition:hover { border-color: var(--color-danger); }
+.construction, #selection { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+.construction > button[data-build] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; text-align: left; }
+.construction strong { font-size: 17px; font-weight: 600; line-height: 1.15; }
+.build-cost { font-size: 15px; font-weight: 400; text-align: right; white-space: nowrap; }
+button[data-affordable="false"] { border-left-style: dashed; }
+.build-cost .insufficient { color: var(--color-danger); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+#cancel { border-color: var(--color-accent); color: var(--color-accent); }
+#selection p { margin: 1px 0; }
+label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; line-height: 1.4; }
+input:not([type="checkbox"]), select { min-width: 0; max-width: 100%; padding: 7px 9px; border: 1px solid var(--color-border); background: var(--color-void); font-size: 16px; }
+select { width: 100%; cursor: pointer; }
+option { background: var(--color-panel); color: var(--color-text); }
+input[type="number"] { width: 100%; }
+input:disabled, select:disabled { color: var(--color-muted); background: var(--color-disabled); cursor: not-allowed; }
+input[type="checkbox"] { appearance: none; width: 18px; height: 18px; margin: 0; flex: 0 0 18px; border: 1px solid var(--color-border); background: var(--color-void); cursor: pointer; }
+input[type="checkbox"]:checked { background: var(--color-accent); border-color: var(--color-accent); }
+input[type="checkbox"]:checked::before { content: ''; display: block; width: 12px; height: 12px; margin: 2px; background: var(--color-void); clip-path: polygon(0 40%, 25% 40%, 25% 65%, 75% 15%, 100% 15%, 100% 40%, 35% 100%, 15% 100%, 0 80%); }
+input[type="checkbox"]:disabled { opacity: .5; cursor: not-allowed; }
+.controls, #placement-help, #construction-cost { font-size: 15px; color: var(--color-muted); }
+#construction-cost:not(:empty) { color: var(--color-iron); border-left: 2px solid var(--color-iron); padding-left: 9px; }
+#famine, #storage-warning, #message[data-tone="danger"] { color: var(--color-danger); }
+#message { color: var(--color-muted); }
+#message[data-tone="success"] { color: var(--color-success); }
+#famine:empty, #message:empty, #storage-warning:empty, #construction-cost:empty { margin: 0; padding: 0; border: 0; }
+#famine:not(:empty), #message:not(:empty), #storage-warning:not(:empty) { border-left: 2px solid currentColor; padding-left: 9px; font-size: 16px; }
+details { border-top: 1px solid var(--color-border); padding-top: 8px; }
+summary { font-size: 16px; color: var(--color-accent); cursor: pointer; }
+details button { display: block; width: 100%; margin-top: 7px; text-align: left; font-size: 16px; }
+progress { width: 100%; height: 10px; accent-color: var(--color-accent); border: 1px solid var(--color-border); background: var(--color-void); }
+progress::-webkit-progress-bar { background: var(--color-void); }
+progress::-webkit-progress-value { background: var(--color-accent); }
+progress::-moz-progress-bar { background: var(--color-accent); }
+dialog { width: min(460px, calc(100vw - 32px)); padding: 24px; color: var(--color-text); background: var(--color-panel); border: 1px solid var(--color-border); border-top: 3px solid var(--color-danger); box-shadow: 6px 6px var(--color-shadow); }
+dialog::backdrop { background: var(--color-void); opacity: .8; }
+.eyebrow { color: var(--color-muted); font-size: 15px; margin: 0 0 12px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+#ui-tooltip { position: fixed; z-index: 20; max-width: min(360px, calc(100vw - 16px)); padding: 10px 12px; font-size: 16px; line-height: 1.4; color: var(--color-text); background: var(--color-header); border: 1px solid var(--color-border); box-shadow: 3px 3px var(--color-shadow); pointer-events: none; }
+::selection { color: var(--color-void); background: var(--color-accent); }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--color-header); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border: 2px solid var(--color-header); }
+[hidden] { display: none !important; }
+@media (min-width: 1800px) { main { grid-template-columns: minmax(0, 1fr) 336px; } aside { padding: 22px; } }
+@media (max-width: 1150px) {
+  header { grid-template-columns: 132px minmax(0, 1fr) 148px; padding-inline: 16px; gap: 16px; }
+  #resources { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+  .population { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .reset-control { padding-left: 12px; }
+}
+@media (max-width: 700px) {
+  header { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  #resources { grid-row: 2; grid-column: 1 / -1; }
+  .reset-control { grid-column: 2; grid-row: 1; }
+  main { grid-template-columns: minmax(0, 1fr) 240px; }
+  aside { padding: 12px; }
+  .construction > button[data-build] { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .build-cost { text-align: left; }
+}
+
+=================== tsconfig.json ===================
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "noEmit": true, "lib": ["ES2022", "DOM"],
+    "skipLibCheck": true, "allowImportingTsExtensions": true
+  },
+  "include": ["src"]
+}

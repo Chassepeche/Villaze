@@ -64,11 +64,12 @@ describe('interpolation visuelle des travailleurs', () => {
 describe('préférence de quadrillage', () => {
   it('charge et conserve la préférence indépendamment de la partie', () => {
     const map = new Map<string,string>(); const storage = { getItem: (key:string)=>map.get(key)??null, setItem: (key:string,value:string)=>{map.set(key,value);} };
-    expect(loadGridPreference(storage)).toBe(true); expect(saveGridPreference(storage,false)).toBe(true); expect(loadGridPreference(storage)).toBe(false);
-    storage.setItem(UI_KEY, '{'); expect(loadGridPreference(storage)).toBe(true);
+    expect(loadGridPreference(storage)).toBe(false); expect(saveGridPreference(storage,false)).toBe(true); expect(loadGridPreference(storage)).toBe(false);
+    expect(saveGridPreference(storage,true)).toBe(true); expect(loadGridPreference(storage)).toBe(true);
+    storage.setItem(UI_KEY, '{'); expect(loadGridPreference(storage)).toBe(false);
   });
   it('tolère un stockage refusé et ne fait pas planter le jeu', () => {
     const storage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
-    expect(loadGridPreference(storage)).toBe(true); expect(saveGridPreference(storage,false)).toBe(false);
+    expect(loadGridPreference(storage)).toBe(false); expect(saveGridPreference(storage,false)).toBe(false);
   });
 });

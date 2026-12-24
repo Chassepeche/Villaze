@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ASSETS, assetPath, buildingAsset, workerAsset, hasStaticFrame, fitSize, type AssetId } from './asset-catalog';
 import { terrainVariants } from './terrain';
 import { CONFIG as C } from './config';
+import { TERRAIN } from './terrain-catalog';
 import { initialState } from './model';
 
 describe('contrat des sprites facultatifs', () => {
@@ -43,8 +44,8 @@ describe('terrain déterministe et décoratif', () => {
     expect(random).not.toHaveBeenCalled(); random.mockRestore();
     expect(first).toHaveLength(100); expect(first.every(row=>row.length===100)).toBe(true);
     expect(first).toEqual(terrainVariants(state.seed)); expect(first).not.toEqual(terrainVariants(22));
-    const frequencies=[0,0,0,0]; first.flat().forEach(index=>frequencies[index]++);
-    C.terrainWeights.forEach((weight,i)=>expect(Math.abs(frequencies[i]/100-weight)).toBeLessThan(2));
+    const frequencies=Array(8).fill(0); first.flat().forEach(index=>frequencies[index]++);
+    TERRAIN.forEach((entry,i)=>expect(Math.abs(frequencies[i]/10000-entry.share)).toBeLessThan(.001));
     expect(JSON.stringify(state)).toBe(snapshot);
   });
 });

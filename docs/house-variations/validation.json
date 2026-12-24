@@ -1,0 +1,17 @@
+{
+  "unitTestsPassed": 156,
+  "browserTestsPassed": 44,
+  "build": "passed",
+  "spritesModified": 0,
+  "sourceChecksumsPreserved": true,
+  "screenshots": [
+    "fallback-all.png",
+    "fallback-base.png",
+    "fallback-variant.png",
+    "gallery-migrated.png",
+    "gallery-reloaded.png",
+    "gallery-zoom-1.png",
+    "gallery-zoom-2.png",
+    "gallery-zoom-3.png"
+  ]
+}

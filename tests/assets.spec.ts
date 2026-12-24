@@ -13,10 +13,10 @@ async function start(page: Page, images: Record<string,Fixture>) {
       villagers:[{id:2,kind:'robot',x:18,y:21,fieldId:5,phase:'outbound',path:[],work:0,cargo:0,cargoType:'wheat',deliveryId:null,problem:null,idle:0},{id:3,kind:'human',x:19,y:21,fieldId:5,phase:'outbound',path:[],work:0,cargo:0,cargoType:'wheat',deliveryId:null,problem:null,idle:0}]
     }));
   });
-  await page.route('**/src/main.ts', async route => {
+  await page.route('**/src/main.ts*', async route => {
     const response=await route.fetch(); await route.fulfill({response,body:await response.text()+'\nwindow.assetScene=scene;\n'});
   });
-  await page.route('**/src/game/asset-renderer.ts', async route=>{
+  await page.route('**/src/game/asset-renderer.ts*', async route=>{
     const response=await route.fetch(), text=await response.text();
     await route.fulfill({response,body:text.replace(/const files = [\s\S]*?;\n/,`const files = new Set(${JSON.stringify(Object.keys(images))});\n`)});
   });

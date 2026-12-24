@@ -2,98 +2,99 @@ import Phaser from 'phaser';
 import { CONFIG as C, type Buildable } from './game/config';
 import { Simulation } from './game/model';
 import { loadGame, saveGame } from './game/storage';
+import { HOUSE_VARIANTS } from './game/house-catalog';
 import { VillageScene } from './game/scene';
 import { buildingLabel } from './game/labels';
 import { loadGridPreference, saveGridPreference } from './game/preferences';
+import {selectionPanel} from './ui/panels';
+import {DIRECTION_NAMES,type Direction,type Resource} from './game/automation';
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/600.css';
+import '@fontsource/pixelify-sans/700.css';
+import { uiColor } from './ui/theme';
+import { ResourceHud } from './ui/hud';
+import { constructionButtons, updateConstruction } from './ui/construction';
 import './style.css';
+import { initMusic } from './game/music';
 
 let storage: Storage;
 try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error(); }, setItem() { throw new Error(); } } as unknown as Storage; }
-const loaded = loadGame(storage);
+const loaded = loadGame(storage, HOUSE_VARIANTS);
 let gridVisible = loadGridPreference(storage);
 const simulation = new Simulation(loaded.state ?? undefined);
-let buildType: Buildable | null = null, selected: number | null = 1;
+let buildType: Buildable | 'conveyor' | null = null, selected: number | null = 1;
+let constructionDirection:Direction=0;
+let constructionFilter:Resource|'all'='all';
+let demolitionReview:number|null=null;
 let saveClock = 0, uiClock = 0, saveFailed = false;
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
-  <header><h1>Villaze</h1><div id="resources" aria-live="off"></div><button id="reset">Réinitialiser</button></header>
+  <header><div class="brand"><h1>Villaze</h1><p>Colonie industrielle</p></div><div id="resources" aria-label="Ressources et population" aria-live="off"></div><div class="reset-control"><button id="reset" class="danger">Réinitialiser</button></div></header>
   <main><div id="game"></div><aside aria-label="Commandes du village">
     <section><h2>Construire</h2><div class="construction">
-      <button data-build="house">Maison · ${C.buildings.house.cost} or</button>
-      <button data-build="field">Champ de blé · ${C.buildings.field.cost} or</button>
-      <button data-build="warehouse">Entrepôt · ${C.buildings.warehouse.cost} or</button>
-      <button data-build="drill">Foreuse · ${C.buildings.drill.cost} or + ${C.drillIronCost} fer</button>
+      ${constructionButtons()}
       <button id="cancel" hidden>Annuler (Échap)</button></div>
       <p id="placement-help">Cliquer sur un bâtiment pour le sélectionner.</p>
-    </section><section id="selection"></section>
+    <p id="construction-cost" aria-live="polite"></p></section><section id="selection"></section>
     <label class="controls"><input id="grid-visible" type="checkbox" ${gridVisible ? 'checked' : ''}> Afficher le quadrillage</label>
+	<label class="controls"><input id="music-enabled" type="checkbox"> Musique</label>
     <p class="controls">Caméra : flèches ou glisser. Molette : zoom.</p>
     <p id="famine" role="alert"></p><p id="message" role="status"></p><p id="storage-warning" role="alert"></p>
-  </aside></main>`;
+  </aside></main>
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog"><p class="eyebrow">Gestion de la colonie</p><h2 id="reset-title">Réinitialiser la partie ?</h2>
+    <p id="reset-description">Toute la progression sera perdue. Cette action est irréversible.</p>
+    <div class="dialog-actions"><button value="cancel" autofocus>Conserver la partie</button><button value="reset" class="danger">Réinitialiser la partie</button></div></form>
+  </dialog><div id="ui-tooltip" role="tooltip" hidden></div>`;
+initMusic(document.querySelector<HTMLInputElement>('#music-enabled')!, storage);
 const resources = document.querySelector<HTMLDivElement>('#resources')!;
+const hud = new ResourceHud(resources);
 const selection = document.querySelector<HTMLElement>('#selection')!;
 const message = document.querySelector<HTMLElement>('#message')!;
 message.textContent = loaded.warning;
+message.dataset.tone = loaded.warning ? 'danger' : 'neutral';
 function persist(): void {
   saveFailed = !saveGame(storage, simulation.state);
   setText(document.querySelector('#storage-warning')!, saveFailed ? 'Sauvegarde impossible : vérifiez que le stockage local est autorisé et disponible.' : '');
 }
-let lastSelectionHtml = '', lastResourcesHtml = '';
+let lastSelectionHtml = '';
+let renderedSelection:number|null=null;
 function setText(element: Element, value: string): void { if (element.textContent !== value) element.textContent = value; }
 function refresh(): void {
   const s = simulation.state;
-  const format = (n: number) => `${n >= 0 ? '+' : ''}${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/s`;
-  const resourceHtml = (['gold', 'wheat', 'iron'] as const).map(resource => {
-    const r = simulation.rates.get(resource), name = { gold: 'Or', wheat: 'Blé', iron: 'Fer' }[resource];
-    return `<span title="Production : ${format(r.production)} — Consommation : ${format(r.consumption)} — Bilan net : ${format(r.net)}">${name} : ${s[resource]}<small>${format(r.net)}</small></span>`;
-  }).join('') + `<span>Humains : ${simulation.humans.length} / ${simulation.capacity} · Robots : ${simulation.robots.length}<small>Disponibles : ${simulation.available.length} · Affectés : ${s.villagers.length - simulation.available.length}</small></span>`;
-  if (resourceHtml !== lastResourcesHtml) { resources.innerHTML = resourceHtml; lastResourcesHtml = resourceHtml; }
-  setText(document.querySelector('#famine')!, s.shortage ? `Pénurie de blé — famine : ${Math.floor(s.famineClock)} s. Premières morts après ${C.famineGrace} s. Cargaisons perdues par famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.` : (s.lostCargo.wheat + s.lostCargo.iron ? `Pertes dues à la famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.` : ''));
+  if(selected!==null&&!s.buildings.some(b=>b.id===selected)&&!s.deposits.some(b=>b.id===selected)&&!s.conveyors.some(b=>b.id===selected)&&!s.villagers.some(v=>v.id===selected)){selected=null;scene.selected=null;scene.highlightedWarehouse=null;demolitionReview=null;}
+  hud.update(simulation);
+  updateConstruction(app, s);
+  const hungry=simulation.humans.filter(v=>v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined);
+  setText(document.querySelector('#famine')!, hungry.length ? `Pénurie de blé — ${hungry.length} humain(s) affamé(s). Décès possible dans ${Math.max(0,Math.ceil(C.famineGrace-s.famineClock))} s. Pertes : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.` : (s.lostCargo.wheat+s.lostCargo.iron?`Pertes de famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.`:''));
   document.querySelector('#cancel')!.toggleAttribute('hidden', !buildType);
-  setText(document.querySelector('#placement-help')!, buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : 'Cliquer sur un bâtiment pour le sélectionner.');
+  setText(document.querySelector('#placement-help')!, buildType==='conveyor'?`Glisser pour tracer. R : orientation ${DIRECTION_NAMES[constructionDirection]}. Bouton droit ou flèches : caméra.`:buildType==='inserter'?`Cliquer pour placer. R : sortie ${DIRECTION_NAMES[constructionDirection]}.`:buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : 'Cliquer sur un bâtiment pour le sélectionner.');
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b => { const pressed = String(b.dataset.build === buildType); if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed); });
-  const b = simulation.sites.find(b => b.id === selected);
-  let html = '<h2>Sélection</h2><p>Aucun bâtiment sélectionné.</p>';
-  if (b) {
-    html = `<h2>${buildingLabel(b)}</h2>`;
-    if (b.type === 'hall') {
-      const error = simulation.growthError();
-      html += `<p>Accueil : ${C.hallCapacity} habitants. Indestructible.</p>
-        <button id="spawn" ${error ? 'disabled' : ''}>Accueillir · ${C.birthFood} blé</button>
-        ${!s.villagers.length ? `<button id="rescue" ${s.rescueClock + 1e-8 < C.rescueSeconds ? 'disabled' : ''}>Robot de secours · ${Math.max(0, Math.ceil(C.rescueSeconds - s.rescueClock))} s</button>` : ''}
-        <label><input id="auto-birth" type="checkbox" ${s.autoBirth ? 'checked' : ''}> Accueil automatique (60 s)</label>
-        <p>${error ?? `Accueil possible. Réserve nécessaire : ${C.birthFood} blé.`}</p>
-        ${s.autoBirth ? `<p>Prochain accueil : ${Math.max(0, Math.ceil(C.birthSeconds - s.birthClock))} s${error ? ' (en attente des conditions)' : ''}.</p>` : ''}`;
-    } else if (b.type === 'house') html += `<p>Capacité : +${C.houseCapacity} habitants.</p><p>Les impôts dépendent des habitants présents.</p>`;
-    else {
-      const workers = simulation.workers(b.id);
-      html += `<p>Travailleurs : ${workers.length} / ${simulation.workerLimit(b)}. Libres : ${simulation.available.length}.</p>
-        <button id="assign" ${workers.length >= simulation.workerLimit(b) || !simulation.available.some(v => !v.cargo) ? 'disabled' : ''}>Affecter un villageois</button>
-        <button id="unassign" ${!workers.length ? 'disabled' : ''}>Désaffecter un villageois</button>
-        <p>${b.type === 'warehouse' ? `Stock : ${b.inventory!.wheat + b.inventory!.iron} / ${C.warehouseCapacity}. Blé : ${b.inventory!.wheat}. Fer : ${b.inventory!.iron}. Transporteurs : ${workers.length}. Livraison à l’hôtel de ville.` : b.type === 'field' ? `${C.harvestAmount} blé après ${C.harvestSeconds} s de travail.` : b.type === 'deposit' ? `${C.miningAmount} fer après ${C.miningSeconds} s de travail. Réserve infinie.` : `Extraction : ${1 / C.drillSeconds} fer/s. Stockage : ${b.stock} / ${C.drillStorage}. Transporteurs : ${workers.length}. État : ${b.stock! >= C.drillStorage ? 'stockage plein' : b.stock === 0 ? 'attente (stock vide), production en cours' : 'production'}. Transport : jusqu’à ${C.transportCapacity} fer par trajet.`} Les ressources sont livrées physiquement.</p>`;
-      if (b.type !== 'warehouse') html += `<label>Destination <select id="destination" aria-label="Destination de livraison">${s.buildings.filter(d => d.type === 'hall' || d.type === 'warehouse').map(d => `<option value="${d.id}" ${(b.destinationId ?? simulation.hall.id) === d.id ? 'selected' : ''}>${buildingLabel(d)}</option>`).join('')}</select></label><p class="controls">Changement appliqué aux prochaines cargaisons. Une livraison en cours conserve sa destination.</p>`;
-      const phases = { idle: 'libre', outbound: 'en route', working: 'récolte', returning: 'retour au dépôt' };
-      html += workers.map(v => `<p>Villageois ${v.id} : ${v.problem === 'full' ? 'attente : entrepôt plein' : v.problem === 'unreachable' ? 'destination inaccessible' : phases[v.phase]}${v.cargo ? ` (${v.cargo} ${v.cargoType === 'iron' ? 'fer' : 'blé'})` : ''}.</p>`).join('');
-    }
-  }
-  const v = s.villagers.find(v => v.id === selected);
-  if (v) {
-    const site = simulation.sites.find(b => b.id === v.fieldId);
-    const activity = v.phase === 'idle' ? 'Libre' : v.phase === 'outbound' ? 'En route vers le lieu de travail' : v.phase === 'returning' ? `Livraison : ${C.buildings[s.buildings.find(b => b.id === v.deliveryId)?.type ?? 'hall'].name}` : site?.type === 'warehouse' ? 'Attente de ressources à transporter' : site?.type === 'drill' ? 'Attente de minerai à transporter' : site?.type === 'deposit' ? 'Extraction de fer' : 'Récolte du blé';
-    html = `<h2>Villageois ${v.id} · ${v.kind === 'robot' ? 'Robot' : 'Humain'}</h2><p>${v.problem === 'full' ? 'Entrepôt plein : livraison en attente' : v.problem === 'unreachable' ? 'Destination inaccessible : cargaison conservée' : activity}.</p><p>Affectation : ${site ? buildingLabel(site) : 'aucune'}.</p><p>Transport : ${v.cargo} ${v.cargoType === 'iron' ? 'fer' : 'blé'}.</p>`;
-  }
-  if (lastSelectionHtml !== html && document.activeElement?.id !== 'destination') {
+  const html=selectionPanel(simulation,selected,demolitionReview===selected)+(scene.hasPreviousView?'<button id="return-view">Revenir au cadrage précédent</button>':'');
+  const destinationInput=selection.querySelector<HTMLSelectElement>('#destination');
+  const obsoleteDestination=!!destinationInput&&!s.buildings.some(b=>b.id===Number(destinationInput.value)&&['hall','warehouse'].includes(b.type)&&!b.demolishing);
+  if (lastSelectionHtml !== html && (renderedSelection!==selected||obsoleteDestination||!['destination','minimum-food','arm-filter'].includes(document.activeElement?.id??''))) {
+    renderedSelection=selected;
     lastSelectionHtml = html;
     const activeId = document.activeElement?.id;
+    const open=selection.querySelector<HTMLDetailsElement>('#destination-list')?.open;
     selection.innerHTML = html;
-    if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true });
+    if(open){const details=selection.querySelector<HTMLDetailsElement>('#destination-list');if(details)details.open=true;}
+    if (activeId&&!obsoleteDestination) document.getElementById(activeId)?.focus({ preventScroll: true });
   }
+  const flow=selection.querySelector('#flow-hint');if(flow)setText(flow,scene.inspectionId===selected?scene.flowInspection?.cause??'':'');
 }
-function changed(text?: string): void { if (text) message.textContent = text; persist(); refresh(); }
+function changed(text?: string): void { if (text) { message.textContent = text; message.dataset.tone = /impossible|insuffisant|manque|pas assez|déjà|bloqué|refus|endommag|inaccessible|entier entre/i.test(text) ? 'danger' : 'success'; } persist(); refresh(); }
 const scene = new VillageScene(simulation, {
   buildType: () => buildType,
   gridVisible: () => gridVisible,
-  select(id) { selected = id; scene.selected = id; scene.highlightedWarehouse = null; buildType = null; refresh(); },
+  toolDirection:()=>constructionDirection,
+  toolFilter:()=>constructionFilter,
+  flowHint(text){const p=selection.querySelector('#flow-hint');if(p)setText(p,text);},
+  sampleTool(template){scene.cancelTrace();demolitionReview=null;buildType=template.type;constructionDirection=template.direction;constructionFilter=template.filter;selected=null;scene.selected=null;scene.highlightedWarehouse=null;refresh();},
+  rotateTool(){constructionDirection=((constructionDirection+1)%4) as Direction;refresh();},
+  traceCost(cost,error){setText(document.querySelector('#construction-cost')!,cost===null?'':`Coût du tracé : ${cost} fer${error?` — ${error}`:''}`);},
+  select(id) { demolitionReview=null;selected = id; scene.selected = id; scene.highlightedWarehouse = null; buildType = null; refresh(); },
   changed,
   tick(dt) {
     saveClock += dt; uiClock += dt;
@@ -103,44 +104,62 @@ const scene = new VillageScene(simulation, {
     if (uiClock >= 0.25) { uiClock %= 0.25; refresh(); }
   },
 });
-new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: '#e0e5d6',
+new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: uiColor('void'),
   scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
   render: { antialias: false, pixelArt: true }, scene: [scene],
 });
 app.addEventListener('click', event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!button) return;
-  if (button.dataset.build) { buildType = button.dataset.build as Buildable; selected = null; scene.selected = null; scene.highlightedWarehouse = null; message.textContent = ''; refresh(); return; }
+  if (button.dataset.build) { demolitionReview=null;constructionFilter='all';scene.cancelTrace(); buildType = button.dataset.build as Buildable|'conveyor'; selected = null; scene.selected = null; scene.highlightedWarehouse = null; message.textContent = ''; refresh(); return; }
+  if(button.dataset.centerDestination){scene.centerDestination(Number(button.dataset.centerDestination));refresh();return;}
   switch (button.id) {
-    case 'cancel': buildType = null; refresh(); break;
+    case 'cancel': buildType = null; scene.cancelTrace(); refresh(); break;
+    case 'recover-belt': if(selected!==null)changed(simulation.recoverConveyor(selected)??'Un travailleur va récupérer la ressource et la livrer.');break;
+    case 'remove-belt':case 'remove-machine':if(event.detail<=1){demolitionReview=selected;refresh();}break;
+    case 'dismiss-demolition':demolitionReview=null;refresh();break;
+    case 'confirm-demolition':{
+      const id=Number(button.dataset.demolitionId);
+      if(event.detail>1||id!==demolitionReview||id!==selected)break;
+      const expected={wheat:Number(button.dataset.wheat),iron:Number(button.dataset.iron),reserved:Number(button.dataset.reserved),missingPlaces:Number(button.dataset.missing)};
+      const error=simulation.demolish(id,true,expected);demolitionReview=error?id:null;
+      if(!error){selected=null;scene.selected=null;scene.highlightedWarehouse=null;}
+      changed(error??'Démontage validé. Les ressources restent transportées physiquement.');break;
+    }
+    case 'cancel-demolition':if(selected!==null)changed(simulation.cancelDemolition(selected)??'Démontage annulé.');break;
+    case 'center-destination':{const input=selection.querySelector<HTMLSelectElement>('#destination');if(input)scene.centerDestination(Number(input.value));refresh();break;}
+    case 'return-view':scene.returnView();refresh();break;
+    case 'rotate-arm':if(selected!==null)changed(simulation.rotateArm(selected)??'Orientation modifiée.');break;
     case 'rescue': changed(simulation.rescue() ?? 'Robot de secours récupéré.'); break;
     case 'spawn': changed(simulation.spawn() ?? 'Un villageois rejoint le village.'); break;
     case 'assign': if (selected !== null) changed(simulation.assign(selected) ? 'Villageois affecté.' : 'Affectation impossible.'); break;
     case 'unassign': if (selected !== null) { simulation.unassign(selected); changed('Villageois désaffecté. La récolte transportée sera déposée.'); } break;
     case 'reset':
-      if (window.confirm('Réinitialiser la partie ? Toute la progression sera perdue.')) {
-        simulation.state = new Simulation().state; simulation.rates.reset(); selected = 1; scene.selected = 1; buildType = null;
-        changed('Nouvelle partie.');
-      }
+      document.querySelector<HTMLDialogElement>('#reset-dialog')!.showModal();
       break;
   }
 });
 function highlightDestination(value: string): void {
   const id = Number(value);
-  scene.highlightedWarehouse = simulation.state.buildings.some(b => b.id === id && b.type === 'warehouse') ? id : null;
+  scene.highlightedWarehouse = simulation.state.buildings.some(b => b.id === id && ['hall','warehouse'].includes(b.type)) ? id : null;
 }
 selection.addEventListener('pointerover', event => {
+  const row=(event.target as HTMLElement).closest<HTMLElement>('[data-locate]');if(row)highlightDestination(row.dataset.locate!);
   const option = (event.target as HTMLElement).closest<HTMLOptionElement>('#destination option');
   if (option) highlightDestination(option.value);
 });
 selection.addEventListener('pointerleave', () => { scene.highlightedWarehouse = null; });
 selection.addEventListener('focusin', event => {
+  const row=(event.target as HTMLElement).closest<HTMLElement>('[data-locate]');if(row)highlightDestination(row.dataset.locate!);
   if ((event.target as HTMLElement).id === 'destination') highlightDestination((event.target as HTMLSelectElement).value);
 });
 selection.addEventListener('input', event => {
   if ((event.target as HTMLElement).id === 'destination') highlightDestination((event.target as HTMLSelectElement).value);
 });
+selection.addEventListener('toggle',event=>{const target=event.target as HTMLDetailsElement;if(target.id==='destination-list'&&target.isConnected&&!target.open)scene.highlightedWarehouse=null;},true);
 selection.addEventListener('focusout', () => { scene.highlightedWarehouse = null; });
 app.addEventListener('change', event => {
+  if((event.target as HTMLElement).id==='minimum-food'&&selected!==null){const input=event.target as HTMLInputElement;const valid=simulation.setMinimumFood(selected,Number(input.value));input.blur();changed(valid?'Réserve alimentaire minimale enregistrée.':'Réserve minimale : entier entre 0 et 40.');}
+  if((event.target as HTMLElement).id==='arm-filter'&&selected!==null){const input=event.target as HTMLSelectElement;simulation.setArmFilter(selected,input.value as Resource|'all');input.blur();changed('Filtre enregistré.');}
   if ((event.target as HTMLElement).id === 'grid-visible') {
     gridVisible = (event.target as HTMLInputElement).checked;
     if (!saveGridPreference(storage, gridVisible)) message.textContent = 'Préférence de quadrillage non enregistrée : stockage indisponible.';
@@ -154,3 +173,30 @@ app.addEventListener('change', event => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 window.addEventListener('pagehide', persist);
 refresh();
+
+const resetDialog = document.querySelector<HTMLDialogElement>('#reset-dialog')!;
+resetDialog.addEventListener('close', () => {
+  if (resetDialog.returnValue === 'reset') {
+    simulation.state = new Simulation().state; simulation.rates.reset(); scene.cancelTrace(); selected = 1; scene.selected = 1; buildType = null;
+    changed('Nouvelle partie.');
+  }
+  resetDialog.returnValue = '';
+  document.querySelector<HTMLButtonElement>('#reset')!.focus({ preventScroll: true });
+});
+// One dark tooltip shared by mouse and keyboard users, kept inside the viewport.
+const tooltip = document.querySelector<HTMLElement>('#ui-tooltip')!;
+function hideTooltip(): void { tooltip.hidden = true; }
+function showTooltip(target: HTMLElement): void {
+  const text = target.dataset.tooltip; if (!text) return;
+  if (!target.hasAttribute('aria-describedby')) target.setAttribute('aria-describedby', 'ui-tooltip');
+  tooltip.textContent = text; tooltip.hidden = false;
+  const rect = target.getBoundingClientRect(), box = tooltip.getBoundingClientRect();
+  tooltip.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - box.width - 8))}px`;
+  tooltip.style.top = `${rect.bottom + box.height + 8 < innerHeight ? rect.bottom + 8 : Math.max(8, rect.top - box.height - 8)}px`;
+}
+app.addEventListener('mouseover', event => { const target = (event.target as HTMLElement).closest<HTMLElement>('[data-tooltip]'); if (target) showTooltip(target); });
+app.addEventListener('mouseout', hideTooltip);
+app.addEventListener('focusin', event => { const target = (event.target as HTMLElement).closest<HTMLElement>('[data-tooltip]'); if (target) showTooltip(target); });
+app.addEventListener('focusout', hideTooltip);
+window.addEventListener('resize', hideTooltip);
+window.addEventListener('scroll', hideTooltip, true);

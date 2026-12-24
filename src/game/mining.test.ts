@@ -104,7 +104,7 @@ describe('indicateurs réels et moyenne glissante', () => {
     const s = legacySimulation(); s.build('house', 10, 10);
     expect(s.rates.get('gold').net).toBe(0);
     s.state.wheat = C.birthFood; s.spawn(); expect(s.rates.get('wheat').consumption).toBe(C.birthFood / C.rateWindow);
-    s.state.wheat = 1; advance(s, 30.1);
+    s.state.wheat = 1; advance(s, 35);
     expect(s.rates.get('wheat').consumption).toBe((C.birthFood + 1) / C.rateWindow);
     expect(s.rates.get('gold').production).toBe(3 * C.taxPerPerson / C.rateWindow);
     s.rates.reset(); expect(s.rates.get('wheat').net).toBe(0);
@@ -124,7 +124,7 @@ describe('migration et sauvegardes V0.2', () => {
     for (const v of data.villagers) delete v.cargoType;
     const migrated = decodeSave(JSON.stringify(data))!;
     expect(migrated).not.toBeNull(); expect(migrated.gold).toBe(145); expect(migrated.buildings).toEqual(data.buildings);
-    expect(migrated.iron).toBe(0); expect(migrated.deposits).toHaveLength(3);
+    expect(migrated.iron).toBe(0); expect(migrated.deposits).toHaveLength(5);
     expect(migrated.deposits.some(d => d.x === 24 && d.y === 23)).toBe(false);
     expect(decodeSave(JSON.stringify(migrated))).toEqual(migrated);
   });

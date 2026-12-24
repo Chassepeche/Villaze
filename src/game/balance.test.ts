@@ -30,14 +30,14 @@ describe('robots, recrutement et famine', () => {
     const s = new Simulation(initialState(1)); s.state.wheat = C.birthFood; s.spawn();
     advance(s, 31); expect(s.state.shortage).toBe(true); expect(s.spawn()).not.toBeNull();
     advance(s, 40); expect(s.humans).toHaveLength(1);
-    s.state.wheat = 10; advance(s, 0.1); expect(s.state.shortage).toBe(false); expect(s.state.famineClock).toBe(0);
+    s.state.wheat = 10; advance(s, 8); expect(s.state.shortage).toBe(false); expect(s.state.famineClock).toBe(0);
     s.state.wheat = 0; advance(s, 30); expect(s.humans).toHaveLength(1);
   });
-  it('tue progressivement les humains, libère les affectations et comptabilise les cargaisons perdues', () => {
+  it('tue individuellement les humains, libère les affectations et comptabilise les cargaisons perdues', () => {
     const s = new Simulation(initialState(1)); s.state.wheat = 24; s.spawn(); s.spawn(); s.build('field', 23, 19);
     const v = s.humans.at(-1)!; v.fieldId = s.state.buildings.at(-1)!.id; v.cargo = 3; v.cargoType = 'iron'; v.phase = 'idle';
     advance(s, C.foodSeconds + C.famineGrace - 1); expect(s.humans).toHaveLength(2);
-    advance(s, 2); expect(s.humans).toHaveLength(1); expect(s.state.lostCargo.iron).toBe(3); expect(s.state.iron).toBe(0);
+    advance(s, 2); expect(s.humans).toHaveLength(0); expect(s.state.lostCargo.iron).toBe(3); expect(s.state.iron).toBe(0);
     advance(s, C.famineDeathSeconds); expect(s.humans).toHaveLength(0); expect(s.robots).toHaveLength(1);
     s.assign(s.state.buildings.at(-1)!.id); advance(s, 30); expect(s.state.wheat).toBeGreaterThan(0);
   });

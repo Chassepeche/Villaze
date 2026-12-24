@@ -43,10 +43,13 @@ test('boucle agricole jouable, restauration et confirmation de réinitialisation
   await expect(page.getByLabel('Accueil automatique (60 s)')).toBeChecked();
   await expect(page.locator('#resources')).toContainText('Humains : 3 / 6');
   expect((await readSave(page)).buildings).toEqual(saved.buildings);
-  page.once('dialog', d => d.dismiss()); await page.getByRole('button', { name: 'Réinitialiser' }).click();
+  await page.getByRole('button', { name: 'Réinitialiser', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Conserver la partie' }).click();
   await expect(page.locator('#resources')).toContainText('Humains : 3 / 6');
   await page.screenshot({ path: 'test-results/villaze.png' });
-  page.once('dialog', d => d.accept()); await page.getByRole('button', { name: 'Réinitialiser' }).click();
+  await page.getByRole('button', { name: 'Réinitialiser', exact: true }).click();
+  await page.getByRole('button', { name: 'Réinitialiser la partie', exact: true }).click();
   await expect(page.locator('#resources')).toContainText('Or : 200');
   await expect(page.locator('#resources')).toContainText('Humains : 0 / 2');
   expect(errors).toEqual([]);
@@ -129,6 +132,8 @@ test('V0.2 : agriculture, fer manuel, foreuse, transport et rechargement', async
 });
 
 test('V0.1 : migration dans Chromium, activité sélectionnée et détail des flux', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/src/main.ts*',async route=>{const response=await route.fetch();await route.fulfill({response,body:await response.text()+'\nwindow.legacyScene=scene;\n'});});
   await page.goto('/'); await expect(page.locator('canvas')).toBeVisible();
   await page.getByLabel('Accueil automatique (60 s)').check();
   const legacy = await readSave(page);
@@ -139,13 +144,15 @@ test('V0.1 : migration dans Chromium, activité sélectionnée et détail des fl
   await expect(page.locator('#resources')).toContainText('Fer : 0');
   await expect(page.getByRole('status')).not.toContainText('endommagée');
   const flow = page.locator('#resources span').filter({ hasText: 'Blé :' });
-  await expect(flow).toHaveAttribute('title', /Production.*Consommation.*Bilan net/);
+  await expect(flow).toHaveAttribute('data-tooltip', /Production.*Consommation.*Bilan net/);
   await page.getByLabel('Accueil automatique (60 s)').uncheck();
   const migrated = await readSave(page);
-  expect(migrated.version).toBe(3); expect(migrated.deposits).toHaveLength(3);
+  expect(migrated.version).toBe(5); expect(migrated.deposits).toHaveLength(5);
   expect(migrated.buildings).toEqual(legacy.buildings);
   const v = migrated.villagers[0];
-  await tile(page, v.x, v.y);
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+  const position=await page.evaluate(id=>{const scene=(window as any).legacyScene,p=scene.workerPosition(scene.simulation.state.villagers.find((w:any)=>w.id===id)),camera=scene.cameras.main;return {x:(p.x+.5)*32-camera.scrollX,y:(p.y+.5)*32-camera.scrollY};},v.id);
+  const box=(await page.locator('canvas').boundingBox())!;await page.mouse.click(box.x+position.x,box.y+position.y);
   await expect(page.locator('#selection')).toContainText(`Villageois ${v.id}`);
   await expect(page.locator('#selection')).toContainText('Affectation : aucune');
 });
@@ -183,7 +190,8 @@ test('V0.3 : construction et sélection après zoom, ancrage sous le curseur', a
   await page.mouse.click(anchor.x, anchor.y); await expect(page.locator('#selection h2')).toHaveText('Maison');
   await page.mouse.move(anchor.x, anchor.y); await page.mouse.wheel(0, 10000); await page.waitForTimeout(1000);
   await page.getByRole('button', { name: 'Maison · 40 or' }).click();
-  const overview = { x: box.x + 80.5 * 32 * 0.2, y: box.y + 80.5 * 32 * 0.2 };
+  // A smaller map is now centred independently on both axes.
+  const overview = { x: box.x + (box.width - 640) / 2 + 80.5 * 32 * 0.2, y: box.y + (box.height - 640) / 2 + 80.5 * 32 * 0.2 };
   await page.mouse.click(overview.x, overview.y); await expect(page.getByRole('status')).toContainText('construit');
   saved = await readSave(page); expect(saved.buildings.at(-1)).toMatchObject({ x: 80, y: 80 });
   await page.getByRole('button', { name: 'Annuler (Échap)' }).click(); await page.mouse.click(overview.x, overview.y);

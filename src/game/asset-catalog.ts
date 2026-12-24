@@ -1,10 +1,20 @@
 import { CONFIG as C } from './config';
+import { TERRAIN } from './terrain-catalog';
+const terrainAssets = Object.fromEntries(TERRAIN.map(({ id, file, legacy }) =>
+  [id, { paths: [file, ...legacy].map(name => `/assets/terrain/${name}`) }])) as unknown as {
+    [Id in typeof TERRAIN[number]['id']]: { paths: readonly string[] };
+  };
 import type { Building, Villager } from './model';
 export const ASSETS = {
-  grass: { paths: ['/assets/terrain/grass.png'] },
-  grass1: { paths: ['/assets/terrain/grass-1.png'] },
-  grass2: { paths: ['/assets/terrain/grass-2.png'] },
-  grass3: { paths: ['/assets/terrain/grass-3.png'] },
+  inserter: { paths: ['/assets/logistics/inserter-base.png'] },
+  inserterArm: { paths: ['/assets/logistics/inserter-arm.png'] },
+  harvester: { paths: ['/assets/buildings/harvester.png'] },
+  conveyorStraight: { paths: ['/assets/logistics/conveyor-straight.png'] },
+  conveyorCorner: { paths: ['/assets/logistics/conveyor-corner.png'] },
+  conveyorMerge: { paths: ['/assets/logistics/conveyor-merge.png'] },
+  wheat: { paths: ['/assets/resources/wheat.png','/assets/resources/wheat-cargo.png'] },
+  iron: { paths: ['/assets/resources/iron.png','/assets/resources/iron-cargo.png'] },
+  ...terrainAssets,
   hall: { paths: ['/assets/buildings/town-hall.png', '/assets/terrain/town-hall.png'] },
   house: { paths: ['/assets/buildings/house.png'] },
   field: { paths: ['/assets/buildings/wheat-field.png'] },
@@ -27,7 +37,9 @@ export const ASSETS = {
   ironCargo: { paths: ['/assets/resources/iron-cargo.png'] },
 } as const;
 export type AssetId = keyof typeof ASSETS;
-export const textureKey = (id: AssetId): string => `villaze:${id}`;
+export type HouseAssetId = `house-variant:${string}`;
+export const houseAssetId = (name: string): AssetId | HouseAssetId => name === 'house.png' ? 'house' : `house-variant:${name}`;
+export const textureKey = (id: AssetId | HouseAssetId): string => `villaze:${id}`;
 export function assetPath(id: AssetId, available: ReadonlySet<string>): string | undefined {
   return ASSETS[id].paths.find(path => available.has(path));
 }
