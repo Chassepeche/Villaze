@@ -1,0 +1,103 @@
+
+> villaze@0.4.4 test:browser
+> playwright test
+
+
+Running 53 tests using 1 worker
+
+(node:1418840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/assets.spec.ts:40:1 › aucun sprite : formes, construction, sélection et anciennes sauvegardes (6.0s)
+  ✓   2 tests/assets.spec.ts:52:1 › assets partiels : sprites visibles, proportions, statiques et sélection interpolée (6.7s)
+  ✓   3 tests/assets.spec.ts:78:1 › terrain : variantes fixes au zoom, en déplacement, pendant la simulation et après recharge (28.6s)
+  ✓   4 tests/assets.spec.ts:96:1 › une variante absente revient à grass, et une image illisible laisse le repli (2.8s)
+Terrain en cache à zoom minimal : intervalle médian 64.4 ms, p95 154.1 ms
+  ✓   5 tests/assets.spec.ts:103:1 › terrain complet : cache de rendu stable et performance en vue d’ensemble (12.5s)
+  ✓   6 tests/assets.spec.ts:116:40 › terrain sans base présente : conservation du fond (721ms)
+  ✓   7 tests/assets.spec.ts:116:40 › terrain sans base valide : conservation du fond (916ms)
+  ✓   8 tests/automation.spec.ts:22:1 › construction manuelle et chaîne Foreuse → Bras → Convoyeurs → Bras → Hôtel de ville (5.8s)
+  ✓   9 tests/automation.spec.ts:39:1 › tracé continu, raccourcissement, annulation et caméra sans dépenses invalides (10.9s)
+  ✓  10 tests/automation.spec.ts:48:1 › moissonneuse, réserve alimentaire stratégique et consommation locale (11.8s)
+  ✓  11 tests/automation.spec.ts:58:1 › deux productions fusionnent vers un stockage commun (6.9s)
+Benchmark Chromium V0.4 (ms) : {
+  frame: 82.10000002384186,
+  p95: 126,
+  cpu: 3.299999952316284,
+  cpu95: 9.099999964237213
+} rendu WebGL
+  ✓  12 tests/automation.spec.ts:63:1 › benchmark graphique : 100 villageois, 1100 convoyeurs et 100 bras (17.1s)
+  ✓  13 tests/automation.spec.ts:71:1 › sprites logistiques facultatifs : chargement, rotations et ressources visibles (1.2s)
+  ✓  14 tests/automation.spec.ts:85:1 › récupération explicite avant démolition et annulation hors de la carte (4.7s)
+  ✓  15 tests/characters.spec.ts:35:1 › quatre marches, arrêts, reprises, huit orientations, cargaisons et pause (21.5s)
+  ✓  16 tests/characters.spec.ts:88:1 › agriculture, transport de fer et de blé, déplacements alimentaires réels (10.6s)
+  ✓  17 tests/characters.spec.ts:113:47 › textures partielles : repli walk (3.9s)
+  ✓  18 tests/characters.spec.ts:113:47 › textures partielles : repli idle (4.3s)
+  ✓  19 tests/characters.spec.ts:126:1 › 100 humains : textures partagées, cycles décalés et sprites conservés (10.7s)
+  ✓  20 tests/game.spec.ts:21:1 › boucle agricole jouable, restauration et confirmation de réinitialisation (34.5s)
+  ✓  21 tests/game.spec.ts:57:1 › pause masquée et absence de rattrapage au retour (4.9s)
+  ✓  22 tests/game.spec.ts:77:1 › caméra au clavier, sauvegarde endommagée et stockage indisponible (5.7s)
+  ✓  23 tests/game.spec.ts:90:1 › V0.2 : agriculture, fer manuel, foreuse, transport et rechargement (10.7s)
+  ✘  24 tests/game.spec.ts:134:1 › V0.1 : migration dans Chromium, activité sélectionnée et détail des flux (4.2s)
+(node:1434853) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  25 tests/game.spec.ts:160:1 › V0.3 : robot initial, recrutement agricole et survie du robot à la famine (5.7s)
+Chromium 100x100: intervalle rAF médian 49.4ms, p95 82.5ms
+  ✓  26 tests/game.spec.ts:179:1 › V0.3 : construction et sélection après zoom, ancrage sous le curseur (11.9s)
+  ✓  27 tests/game.spec.ts:208:1 › V0.3 : chaîne foreuse, entrepôt, hôtel de ville et restauration (7.6s)
+  ✓  28 tests/houses.spec.ts:35:1 › 16 maisons côte à côte : construction, choix équiprobable, zoom, sauvegarde et migration (14.0s)
+  ✓  29 tests/houses.spec.ts:91:60 › maison : repli variant, sans réécriture de la variante sauvegardée (4.1s)
+  ✓  30 tests/houses.spec.ts:91:60 › maison : repli base, sans réécriture de la variante sauvegardée (4.0s)
+  ✓  31 tests/houses.spec.ts:91:60 › maison : repli all, sans réécriture de la variante sauvegardée (4.2s)
+  ✓  32 tests/houses.spec.ts:118:1 › une future house-16.png est découverte, sélectionnée et restaurée sans changer le catalogue (3.2s)
+  ✓  33 tests/interface.spec.ts:7:3 › interface nocturne 1366x768 : caméra, police et composants (19.9s)
+  ✓  34 tests/interface.spec.ts:7:3 › interface nocturne 1920x1080 : caméra, police et composants (30.5s)
+  ✓  35 tests/interface.spec.ts:7:3 › interface nocturne 2560x1440 : caméra, police et composants (52.3s)
+  ✓  36 tests/maintenance.spec.ts:13:30 › démolition et reconstruction d’un champ exploité au zoom 1 (6.2s)
+  ✓  37 tests/maintenance.spec.ts:13:30 › démolition et reconstruction d’un champ exploité au zoom 0.5 (6.3s)
+  ✓  38 tests/maintenance.spec.ts:13:30 › démolition et reconstruction d’un champ exploité au zoom 2.5 (6.1s)
+  ✓  39 tests/maintenance.spec.ts:25:1 › démolition : hall protégé et gestes distincts pour les deux couches (3.4s)
+  ✓  40 tests/maintenance.spec.ts:32:1 › démolition différée : stock plein, minimum alimentaire et reprise (5.7s)
+  ✓  41 tests/maintenance.spec.ts:41:1 › retouche A : interaction complète et protections (1.9s)
+  ✓  42 tests/maintenance.spec.ts:49:1 › retouche B : boucle, jonction et nettoyage de la sélection (2.5s)
+  ✓  43 tests/maintenance.spec.ts:55:1 › retouche C : cible éloignée, cadrage et nettoyage (5.3s)
+  ✓  44 tests/mining-v044.spec.ts:19:32 › V044 seed 17 : répartition, formes rocheuses, or et zoom (15.8s)
+  ✓  45 tests/mining-v044.spec.ts:19:32 › V044 seed 42 : répartition, formes rocheuses, or et zoom (15.8s)
+  ✓  46 tests/mining-v044.spec.ts:19:32 › V044 seed 2026 : répartition, formes rocheuses, or et zoom (16.7s)
+  ✓  47 tests/mining-v044.spec.ts:36:1 › V044 or jouable : construction, affectation, livraison entrepôt et reprise (12.1s)
+60 travailleurs — intervalles rAF et durée CPU update (ms) : {
+  median: 64.79999995231628,
+  p95: 89.30000001192093,
+  updateMedian: 0.800000011920929,
+  updateP95: 3,
+  interpolatedFrames: 38
+}
+  ✓  48 tests/qol.spec.ts:32:1 › mesure de fluidité avec 60 travailleurs actifs (11.2s)
+  ✓  49 tests/qol.spec.ts:62:1 › entrepôts numérotés et quadrillage masqué sauf pendant le placement (12.7s)
+  ✓  50 tests/qol.spec.ts:89:1 › HUD stable sans changement et pause sans interpolation résiduelle (3.6s)
+  ✓  51 tests/terrain.spec.ts:15:44 › prairie réelle seed 17 : captures, cache et recharge (15.5s)
+  ✓  52 tests/terrain.spec.ts:15:44 › prairie réelle seed 2026 : captures, cache et recharge (15.6s)
+  ✓  53 tests/terrain.spec.ts:15:44 › prairie réelle seed 4294967295 : captures, cache et recharge (15.2s)
+
+
+  1) tests/game.spec.ts:134:1 › V0.1 : migration dans Chromium, activité sélectionnée et détail des flux 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 5
+    Received length: 3
+    Received array:  [{"id": -1, "type": "deposit", "x": 24, "y": 23}, {"id": -2, "type": "deposit", "x": 10, "y": 12}, {"id": -3, "type": "deposit", "x": 33, "y": 6}]
+
+      148 |   await page.getByLabel('Accueil automatique (60 s)').uncheck();
+      149 |   const migrated = await readSave(page);
+    > 150 |   expect(migrated.version).toBe(5); expect(migrated.deposits).toHaveLength(5);
+          |                                                               ^
+      151 |   expect(migrated.buildings).toEqual(legacy.buildings);
+      152 |   const v = migrated.villagers[0];
+      153 |   await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+        at /home/user/Bureau/Villaze-v041/tests/game.spec.ts:150:63
+
+    Error Context: test-results/game-V0-1-migration-dans-C-5a5d6-ctionnée-et-détail-des-flux/error-context.md
+
+  1 failed
+    tests/game.spec.ts:134:1 › V0.1 : migration dans Chromium, activité sélectionnée et détail des flux 
+  52 passed (9.3m)

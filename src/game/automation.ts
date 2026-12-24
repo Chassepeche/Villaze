@@ -1,6 +1,6 @@
 import { CONFIG as C } from './config';
 import type { Building, Point, State } from './model';
-export type Resource = 'wheat' | 'iron';
+export type Resource = 'wheat' | 'iron' | 'gold';
 export type Direction = 0 | 1 | 2 | 3;
 export const DIRECTIONS: readonly Point[] = [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}];
 export const DIRECTION_NAMES = ['Nord','Est','Sud','Ouest'] as const;

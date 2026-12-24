@@ -9,6 +9,14 @@ export const CONFIG = {
   warehouseCapacity: 40, warehouseWorkers: 4,
   rateWindow: 60, miningSeconds: 4, miningAmount: 1, drillSeconds: 1, drillStorage: 20, transportCapacity: 5, drillIronCost: 20, miningWorkers: 2, transporterLimit: 4,
   zoomMin: 0.2, zoomMax: 3, zoomWheelRate: 0.0015, zoomSpeed: 12,
+  mining: {
+    ironCount: 7, minimumSpacing: 22, edgeMargin: 3,
+    starterDistance: [9, 14], attempts: 600,
+    goldMinimumEdgeRatio: 0.65, goldTargetEdgeRatio: [0.74, 0.94],
+    goldMinimumDistance: 40, goldManualSeconds: 16, goldDrillSeconds: 12,
+    goldValue: 1, rockCount: [4, 8], rockRadius: [3, 7],
+  },
+  // Legacy migration only: preserve the historical generation rules.
   depositDistances: [[4, 9], [10, 20], [20, 35], [35, 55], [55, 95]],
   depositPositions: [[24, 23], [10, 12], [33, 6]],
   walkSpeed: 2.5, idleSeconds: 4, autosaveSeconds: 5,

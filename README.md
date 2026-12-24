@@ -1,4 +1,4 @@
-# Villaze — V0.4.3
+# Villaze — V0.4.4
 
 Jeu de gestion agricole et logistique sur navigateur : Phaser, TypeScript, Vite et LocalStorage. Aucun backend.
 
@@ -12,6 +12,14 @@ npm run dev
 ```
 
 Ouvrir l’adresse locale affichée par Vite, généralement http://localhost:5173.
+
+## Mining & Exploration V0.4.4
+
+Les nouvelles parties contiennent sept gisements de fer espacés et un gisement d’or lointain. Un gisement de fer reste proche du départ. Le placement et les formes rocheuses dépendent uniquement de la seed ; les réglages sont regroupés dans `CONFIG.mining`.
+
+La foreuse reconnaît le minerai de sa case. L’or circule avec les transporteurs, bras et convoyeurs, puis devient de la monnaie à sa première réception dans un entrepôt ou à l’hôtel de ville. Son débit limité complète les impôts. Les anciennes cartes gardent leurs gisements et leurs infrastructures, sans ajout automatique d’or.
+
+Validation et limites : [REPORT_V0.4.4.md](REPORT_V0.4.4.md).
 
 ## Interface nocturne V0.4.3
 

@@ -19,6 +19,9 @@ export const ASSETS = {
   house: { paths: ['/assets/buildings/house.png'] },
   field: { paths: ['/assets/buildings/wheat-field.png'] },
   warehouse: { paths: ['/assets/buildings/warehouse.png'] },
+  gold: { paths: ['/assets/resources/gold.png', '/assets/resources/gold-cargo.png'] },
+  goldCargo: { paths: ['/assets/resources/gold-cargo.png'] },
+  goldDeposit: { paths: ['/assets/resources/gold-deposit.png'] },
   deposit: { paths: ['/assets/resources/iron-deposit.png'] },
   drill: { paths: ['/assets/buildings/drill-idle.png'] },
   drillActive: { paths: ['/assets/buildings/drill-active.png'], sheet: [128, 32] },
@@ -52,6 +55,8 @@ export function fitSize(width: number, height: number, maxWidth: number, maxHeig
   return { width: width * scale, height: height * scale };
 }
 export function buildingAsset(b: Building, exists: (id: AssetId) => boolean): AssetId | undefined {
+  if(b.type==='deposit'&&b.ore==='gold')return exists('goldDeposit')?'goldDeposit':undefined;
+  if(b.type==='deposit'&&b.shapeSeed!==undefined)return undefined;
   if (b.type === 'drill' && b.stock! < C.drillStorage && exists('drillActive')) return 'drillActive';
   if (exists(b.type)) return b.type;
   if (b.type === 'drill' && exists('drillActive')) return 'drillActive';

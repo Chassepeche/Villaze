@@ -45,10 +45,10 @@ export class LogisticsRenderer {
     for(const [key,g] of this.chunks){const x=(key%7)*512,y=Math.floor(key/7)*512;g.setVisible(view.right>=x&&view.bottom>=y&&view.x<=x+512&&view.y<=y+512);}
     const g=this.moving;g.clear();const itemIds=new Set<number>(),armIds=new Set<number>();
     const lerp=(id:number,p:Point)=>{const before=this.previous.get(id)??p;return {x:(before.x+(p.x-before.x)*alpha)*C.tile,y:(before.y+(p.y-before.y)*alpha)*C.tile};};
-    const item=(id:number,resource:'wheat'|'iron',position:Point)=>{
+    const item=(id:number,resource:'wheat'|'iron'|'gold',position:Point)=>{
       itemIds.add(id);const p=lerp(id,position),visible=p.x>=view.x-32&&p.x<=view.right+32&&p.y>=view.y-32&&p.y<=view.bottom+32;
       if(this.assets.logistic('item',id,resource,p.x,p.y,10,10))return;
-      if(visible){g.fillStyle(resource==='wheat'?0xe9c344:0x9c6f9e).fillRect(p.x-4,p.y-4,8,8);g.lineStyle(1,0x263e35).strokeRect(p.x-4,p.y-4,8,8);}
+      if(visible){g.fillStyle(resource==='gold'?0xffcf48:resource==='wheat'?0xe9c344:0x9c6f9e).fillRect(p.x-4,p.y-4,8,8);g.lineStyle(1,0x263e35).strokeRect(p.x-4,p.y-4,8,8);}
     };
     for(const belt of s.conveyors){if(belt.item)item(belt.item.id,belt.item.resource,itemPosition(belt));if(belt.id===selected)g.lineStyle(3,0xe7a329).strokeRect(belt.x*32+2,belt.y*32+2,28,28);}
     for(const b of s.buildings)if(b.arm){

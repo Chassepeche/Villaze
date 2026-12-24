@@ -111,6 +111,7 @@ export class AssetRenderer {
     if (!asset) { this.remove(this.buildingImages, b.id); return false; }
     const d = C.buildings[b.type];
     this.image(this.buildingImages, b.id, asset, (b.x + d.width / 2) * C.tile, (b.y + d.height / 2) * C.tile, d.width * C.tile, d.height * C.tile, 2);
+    this.buildingImages.get(b.id)!.setTint(b.type==='drill'&&b.ore==='gold'?0xffd477:0xffffff);
     if(b.arm)this.buildingImages.get(b.id)!.setRotation(b.arm.direction*Math.PI/2);
     return true;
   }
@@ -134,7 +135,7 @@ export class AssetRenderer {
   }
   workerContains(id: number, point: Point): boolean | undefined { return this.workerImages.get(id)?.getBounds().contains(point.x, point.y); }
   cargo(v: Villager, position: Point): boolean {
-    const asset = v.cargoType === 'iron' ? 'ironCargo' : 'wheatCargo';
+    const asset = v.cargoType === 'gold' ? 'goldCargo' : v.cargoType === 'iron' ? 'ironCargo' : 'wheatCargo';
     const anchor = this.characters.cargoAnchor(v.id);
     if (!v.cargo || !this.exists(asset)) {
       this.remove(this.cargoImages, v.id);

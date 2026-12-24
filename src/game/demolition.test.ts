@@ -11,7 +11,7 @@ function target(s:Simulation,type:Buildable|'conveyor'){
  if(type==='drill'){const d=s.state.deposits[0];return build(s,type,d.x,d.y);}
  return build(s,type);
 }
-function totals(s:Simulation){const t={wheat:s.state.wheat,iron:s.state.iron};for(const b of s.state.buildings){if(b.inventory){t.wheat+=b.inventory.wheat;t.iron+=b.inventory.iron;}if(b.type==='drill')t.iron+=b.stock!;if(b.type==='harvester')t.wheat+=b.stock!;if(b.arm?.item)t[b.arm.item.resource]++;}for(const b of s.state.conveyors)if(b.item)t[b.item.resource]++;for(const v of s.state.villagers)t[v.cargoType]+=v.cargo;return t;}
+function totals(s:Simulation){const t={wheat:s.state.wheat,iron:s.state.iron};for(const b of s.state.buildings){if(b.inventory){t.wheat+=b.inventory.wheat;t.iron+=b.inventory.iron;}if(b.type==='drill')t.iron+=b.stock!;if(b.type==='harvester')t.wheat+=b.stock!;if(b.arm?.item&&b.arm.item.resource!=='gold')t[b.arm.item.resource]++;}for(const b of s.state.conveyors)if(b.item&&b.item.resource!=='gold')t[b.item.resource]++;for(const v of s.state.villagers)if(v.cargoType!=='gold')t[v.cargoType]+=v.cargo;return t;}
 function run(s:Simulation,seconds:number){let meals=0;for(let i=0;i<Math.round(seconds/.1);i++){const clocks=new Map(s.humans.map(v=>[v.id,v.food!.mealClock]));s.step(.1);for(const v of s.humans)if(v.food!.mealClock<(clocks.get(v.id)??0))meals++;}return meals;}
 const types=[...Object.keys(C.buildings).filter(t=>t!=='hall'&&t!=='deposit'),'conveyor'] as (Buildable|'conveyor')[];
 describe('démolition centralisée et conservation',()=>{

@@ -88,7 +88,7 @@ export class CharacterRenderer {
   cargoFallback(v: Villager, position: Point): void {
     const anchor = this.cargoAnchor(v.id); if (!anchor) return;
     const graphics = anchor.depth < 4 ? this.cargoBack : this.cargoFront;
-    graphics?.fillStyle(v.cargoType === 'iron' ? 0x9c6f9e : 0xe9c344)
+    graphics?.fillStyle(v.cargoType === 'gold' ? 0xffcf48 : v.cargoType === 'iron' ? 0x9c6f9e : 0xe9c344)
       .fillRect((position.x+.5)*C.tile+anchor.x-3, (position.y+.5)*C.tile+anchor.y-3, 6, 6);
   }
   rebase(): void { for (const view of this.views.values()) view.motion.rebase(); }

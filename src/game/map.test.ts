@@ -13,12 +13,10 @@ describe('carte, génération et zoom', () => {
     expect(initialState(7).deposits).not.toEqual(initialState(8).deposits);
     for (let seed = 0; seed < 30; seed++) {
       const s = new Simulation(initialState(seed)), canReach = reachable(perimeter(s.hall, s.sites)[0], s.sites);
-      expect(s.state.deposits).toHaveLength(5);
+      expect(s.state.deposits).toHaveLength(C.mining.ironCount+1);
       s.state.deposits.forEach((d, i) => {
         expect(perimeter(d, s.sites).some(canReach)).toBe(true);
-        const distance = Math.abs(d.x - s.hall.x) + Math.abs(d.y - s.hall.y);
-        expect(distance).toBeGreaterThanOrEqual(C.depositDistances[i][0]);
-        expect(distance).toBeLessThanOrEqual(C.depositDistances[i][1]);
+        for(const other of s.state.deposits.slice(i+1))expect(Math.hypot(d.x-other.x,d.y-other.y)).toBeGreaterThanOrEqual(C.mining.minimumSpacing);
       });
     }
   });

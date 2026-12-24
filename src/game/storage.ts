@@ -12,7 +12,7 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
     const parsed = JSON.parse(raw);
     if (parsed?.version === 1 && Array.isArray(parsed.buildings) && Array.isArray(parsed.villagers)) {
       parsed.version = 2; parsed.iron = 0;
-      parsed.deposits = createDeposits(parsed.buildings, parsed.villagers);
+      parsed.deposits = createDeposits(parsed.buildings, parsed.villagers, 0);
       for (const v of parsed.villagers) { v.cargoType = 'wheat'; v.path = []; }
     }
     if (parsed?.version === 2 && Array.isArray(parsed.villagers)) {
@@ -31,10 +31,11 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
       parsed.version=4;parsed.conveyors=[];parsed.shortage=false;parsed.famineClock=0;parsed.deathClock=0;
       for(const v of parsed.villagers)v.food=v.kind==='human'?newFood():null;
       for(const b of parsed.buildings)if(b.type==='warehouse')b.minimumFood=0;
-      parsed.deposits=createDeposits(parsed.buildings,parsed.villagers,parsed.seed??0,parsed.deposits,[C.depositDistances[0],C.depositDistances[2],C.depositDistances[4],C.depositDistances[1],C.depositDistances[3]]);
+      // Keep every existing deposit and infrastructure exactly where saved.
     }
     if(parsed?.version===4)parsed.version=5;
     const s: State = parsed;
+    if(s?.lostCargo?.gold!==undefined&&!integer(s.lostCargo.gold))return null;
     if (!s || s.version !== 5 || !integer(s.gold) || !integer(s.wheat) || !integer(s.iron) || !integer(s.nextId) || typeof s.autoBirth !== 'boolean') return null;
     if (!integer(s.seed) || s.seed > 0xffffffff || typeof s.shortage !== 'boolean' || ![s.famineClock, s.deathClock, s.rescueClock].every(finite) || s.rescueClock > C.rescueSeconds || !s.lostCargo || !integer(s.lostCargo.wheat) || !integer(s.lostCargo.iron)) return null;
     if (![s.birthClock, s.foodClock, s.taxClock].every(finite) || s.birthClock > C.birthSeconds || s.foodClock >= C.foodSeconds || s.taxClock >= C.taxSeconds) return null;
@@ -49,8 +50,10 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
     for (const b of s.buildings) {
       if (!b || !['hall', 'house', 'field', 'drill', 'warehouse', 'inserter', 'harvester'].includes(b.type) || !integer(b.x) || !integer(b.y) || !integer(b.id) || ids.has(b.id)) return null;
       ids.add(b.id);
+      if(b.ore!==undefined&&(!['iron','gold'].includes(b.ore)||b.type!=='drill'))return null;
+      if(b.type==='drill'&&b.ore!==undefined&&b.ore!==(s.deposits?.find(d=>d.x===b.x&&d.y===b.y)?.ore??'iron'))return null;
       if(b.demolishing!==undefined&&(typeof b.demolishing!=='boolean'||b.type==='hall'))return null;
-      if (['drill','harvester'].includes(b.type) && (!integer(b.stock) || b.stock > (b.type==='harvester'?C.harvesterStorage:C.drillStorage) || !finite(b.productionClock) || b.productionClock >= (b.type==='harvester'?C.harvesterSeconds:C.drillSeconds))) return null;
+      if (['drill','harvester'].includes(b.type) && (!integer(b.stock) || b.stock > (b.type==='harvester'?C.harvesterStorage:C.drillStorage) || !finite(b.productionClock) || b.productionClock >= (b.type==='harvester'?C.harvesterSeconds:(b.ore??s.deposits?.find(d=>d.x===b.x&&d.y===b.y)?.ore)==='gold'?C.mining.goldDrillSeconds:C.drillSeconds))) return null;
       if (b.type === 'warehouse' && (!b.inventory || !integer(b.inventory.wheat) || !integer(b.inventory.iron) || b.inventory.wheat + b.inventory.iron > C.warehouseCapacity)) return null;
       if(b.type==='warehouse'&&(!integer(b.minimumFood)||b.minimumFood>C.warehouseCapacity))return null;
       if(b.type==='harvester'&&!s.buildings.some(f=>f.id===b.parentFieldId&&f.type==='field'&&f.x===b.x&&f.y===b.y))return null;
@@ -66,8 +69,9 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
       }
     }
     if (s.buildings.filter(b => b.type === 'hall').length !== 1 || s.villagers.filter(v => v.kind === 'human').length > new Simulation(s).capacity) return null;
-    if (!Array.isArray(s.deposits) || s.deposits.length < 3 || s.deposits.length > C.depositDistances.length) return null;
+    if (!Array.isArray(s.deposits) || s.deposits.length < 3 || s.deposits.length > C.mapSize ** 2) return null;
     for (const d of s.deposits) {
+      if (d?.ore!==undefined&&!['iron','gold'].includes(d.ore) || d?.shapeSeed!==undefined&&(!integer(d.shapeSeed)||d.shapeSeed>0xffffffff)) return null;
       if (!d || d.type !== 'deposit' || !Number.isSafeInteger(d.id) || d.id >= 0 || ids.has(d.id) || !integer(d.x) || !integer(d.y) || d.x >= C.mapSize || d.y >= C.mapSize) return null;
       if (s.buildings.some(b => contains(b, d) && b.type !== 'drill') || s.deposits.some(other => other !== d && other.x === d.x && other.y === d.y)) return null;
       ids.add(d.id);
@@ -83,7 +87,7 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
     const item=(value:TransportItem|null)=>{
       if(value===null)return true;
       if(!value||typeof value!=='object')return false;
-      if(!integer(value.id)||ids.has(value.id)||!['iron','wheat'].includes(value.resource)||!finite(value.progress)||value.progress>1||!direction(value.entry))return false;
+      if(!integer(value.id)||ids.has(value.id)||!['iron','wheat','gold'].includes(value.resource)||!finite(value.progress)||value.progress>1||!direction(value.entry))return false;
       ids.add(value.id);return true;
     };
     if(!Array.isArray(s.conveyors)||s.conveyors.length>C.mapSize**2)return null;
@@ -95,7 +99,7 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
       if(belt.item!==null&&!belt.item || !item(belt.item))return null;
     }
     for(const b of s.buildings)if(b.type==='inserter'){
-      const arm=b.arm;if(!arm||!direction(arm.direction)||!['all','wheat','iron'].includes(arm.filter)||!['idle','loaded','returning'].includes(arm.phase)||!['wheat','iron'].includes(arm.lastResource)||!finite(arm.progress)||arm.progress>1||!item(arm.item))return null;
+      const arm=b.arm;if(!arm||!direction(arm.direction)||!['all','wheat','iron','gold'].includes(arm.filter)||!['idle','loaded','returning'].includes(arm.phase)||!['wheat','iron','gold'].includes(arm.lastResource)||!finite(arm.progress)||arm.progress>1||!item(arm.item))return null;
       if((arm.phase==='loaded')!==!!arm.item||arm.phase==='loaded'&&arm.progress>.5||arm.phase==='returning'&&arm.progress<.5||arm.phase==='idle'&&arm.progress!==0)return null;
     }
     const reserved=new Map<number,number>();
@@ -110,7 +114,7 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
         if(f.targetId!==null){if(f.hungryFor===null||!s.buildings.some(b=>b.id===f.targetId&&['hall','warehouse'].includes(b.type)))return null;reserved.set(f.targetId,(reserved.get(f.targetId)??0)+1);}
       }
       if (![null, 'full', 'unreachable'].includes(v.problem) || v.deliveryId !== null && !s.buildings.some(b => b.id === v.deliveryId && ['hall', 'warehouse'].includes(b.type))) return null;
-      if (![v.work, v.idle].every(finite) || v.work > C.harvestSeconds || !integer(v.cargo) || v.cargo > Math.max(3, C.transportCapacity) || !['wheat', 'iron'].includes(v.cargoType)) return null;
+      if (![v.work, v.idle].every(finite) || v.work > Math.max(C.harvestSeconds,C.mining.goldManualSeconds) || !integer(v.cargo) || v.cargo > Math.max(3, C.transportCapacity) || !['wheat', 'iron', 'gold'].includes(v.cargoType)) return null;
       if (v.fieldId !== null && !simulation.worksite(v.fieldId)) return null;
       if ((v.phase === 'working' || v.phase === 'outbound') && v.fieldId === null) return null;
       if (!Array.isArray(v.path) || v.path.length > C.mapSize ** 2 || !walkable({ x: Math.round(v.x), y: Math.round(v.y) }, sites)) return null;

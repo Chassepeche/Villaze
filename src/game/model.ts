@@ -1,3 +1,4 @@
+import { generateDeposits } from './deposits';
 import { randomHouseVariant, discoverHouseVariants } from './house-appearance';
 import {inspectDemolition,type DemolitionPlan} from './demolition';
 import { ConveyorNetwork, adjacent, cellKey, directionBetween, inMap, newArm, opposite, stepInserters, type Conveyor, type Direction, type InserterState, type Resource, type TransportItem } from './automation';
@@ -5,21 +6,21 @@ import { FoodReservations, exportedWheat, isFoodStore, joinRoute, moveWorker, ne
 import { EconomyRates } from './rates';
 import { CONFIG as C, type BuildingType, type Buildable } from './config';
 export interface Point { x: number; y: number }
-export interface Building extends Point { houseVariant?: string; demolishing?: boolean; id: number; type: BuildingType; warehouseNumber?: number; stock?: number; productionClock?: number; inventory?: { wheat: number; iron: number }; destinationId?: number; parentFieldId?: number; minimumFood?: number; arm?: InserterState }
+export interface Building extends Point { ore?: 'iron' | 'gold'; shapeSeed?: number; houseVariant?: string; demolishing?: boolean; id: number; type: BuildingType; warehouseNumber?: number; stock?: number; productionClock?: number; inventory?: { wheat: number; iron: number }; destinationId?: number; parentFieldId?: number; minimumFood?: number; arm?: InserterState }
 export interface Villager extends Point {
   food: FoodState|null;
   deliveryId: number | null; problem: 'full' | 'unreachable' | null;
   kind: 'robot' | 'human';
-  cargoType: 'wheat' | 'iron';
+  cargoType: Resource;
   id: number; fieldId: number | null; phase: 'idle' | 'outbound' | 'working' | 'returning';
   path: Point[]; work: number; cargo: number; idle: number;
 }
 export interface State {
-  version: 5; conveyors: Conveyor[]; seed: number; shortage: boolean; famineClock: number; deathClock: number; rescueClock: number; lostCargo: { wheat: number; iron: number }; gold: number; wheat: number; iron: number; deposits: Building[]; buildings: Building[]; villagers: Villager[];
+  version: 5; conveyors: Conveyor[]; seed: number; shortage: boolean; famineClock: number; deathClock: number; rescueClock: number; lostCargo: { wheat: number; iron: number; gold?: number }; gold: number; wheat: number; iron: number; deposits: Building[]; buildings: Building[]; villagers: Villager[];
   nextWarehouseNumber: number; nextId: number; autoBirth: boolean; birthClock: number; foodClock: number; taxClock: number;
 }
 export function initialState(seed = Math.floor(Math.random() * 0x100000000)): State {
-  return { version: 5, conveyors: [], seed, shortage: false, famineClock: 0, deathClock: 0, rescueClock: 0, lostCargo: { wheat: 0, iron: 0 }, iron: 0, deposits: createDeposits([{ id: 1, type: 'hall', x: 18, y: 18 }], [{ x: 18, y: 21 }], seed), gold: C.startingGold, wheat: C.startingWheat,
+  return { version: 5, conveyors: [], seed, shortage: false, famineClock: 0, deathClock: 0, rescueClock: 0, lostCargo: { wheat: 0, iron: 0 }, iron: 0, deposits: generateDeposits(seed), gold: C.startingGold, wheat: C.startingWheat,
     buildings: [{ id: 1, type: 'hall', x: 18, y: 18 }],
     villagers: Array.from({ length: C.startingPopulation }, (_, i) => ({
       food: null, deliveryId: null, problem: null, kind: 'robot', cargoType: 'wheat', id: i + 2, x: 18 + i, y: 21, fieldId: null, phase: 'idle', path: [], work: 0, cargo: 0, idle: i,
@@ -166,7 +167,7 @@ export class Simulation {
       const deposit = this.state.deposits.find(d => d.x === x && d.y === y)!;
       for (const v of [...this.workers(deposit.id)]) this.unassign(deposit.id);
     }
-    this.state.buildings.push({ id: this.state.nextId++, type, x, y, ...(type === 'house' ? { houseVariant: randomHouseVariant(this.houseVariants) } : {}), ...(type === 'drill' ? { stock: 0, productionClock: 0, destinationId: this.state.deposits.find(d => d.x === x && d.y === y)?.destinationId } : {}), ...(type==='harvester'?{stock:0,productionClock:0,parentFieldId:field!.id,destinationId:field!.destinationId}:{}), ...(type==='inserter'?{arm:{...newArm(direction),filter}}:{}), ...(type === 'warehouse' ? { minimumFood:0, inventory: { wheat: 0, iron: 0 }, warehouseNumber: this.state.nextWarehouseNumber++ } : {}) });
+    this.state.buildings.push({ id: this.state.nextId++, type, x, y, ...(type === 'house' ? { houseVariant: randomHouseVariant(this.houseVariants) } : {}), ...(type === 'drill' ? { ore: this.state.deposits.find(d => d.x === x && d.y === y)?.ore ?? 'iron', stock: 0, productionClock: 0, destinationId: this.state.deposits.find(d => d.x === x && d.y === y)?.destinationId } : {}), ...(type==='harvester'?{stock:0,productionClock:0,parentFieldId:field!.id,destinationId:field!.destinationId}:{}), ...(type==='inserter'?{arm:{...newArm(direction),filter}}:{}), ...(type === 'warehouse' ? { minimumFood:0, inventory: { wheat: 0, iron: 0 }, warehouseNumber: this.state.nextWarehouseNumber++ } : {}) });
     this.invalidateWorld();
     return null;
   }
@@ -215,7 +216,9 @@ export class Simulation {
   }
   private depositCargo(v: Villager, target: Building): void {
     if(target.demolishing){v.deliveryId=this.hall.id;v.path=[];v.problem=null;return;}
-    if (target.type === 'warehouse') {
+    if (v.cargoType === 'gold') {
+      this.receiveGold(v.cargo); v.cargo = 0;
+    } else if (target.type === 'warehouse') {
       const stock = target.inventory!;
       const amount = Math.min(v.cargo, C.warehouseCapacity - stock.wheat - stock.iron);
       stock[v.cargoType] += amount; v.cargo -= amount;
@@ -226,6 +229,17 @@ export class Simulation {
     if (v.cargo) { v.problem = 'full'; return; }
     v.deliveryId = null; v.problem = null;
     v.phase = v.fieldId !== null ? 'outbound' : 'idle';
+  }
+  /** Ore is consumed at its first physical receipt; currency is never exportable ore. */
+  private receiveGold(amount:number):void {
+    const income=amount*C.mining.goldValue;
+    this.state.gold+=income;this.rates.record('gold',income);
+  }
+  oreAt(b:Building):'iron'|'gold' {
+    return b.ore ?? this.state.deposits.find(d=>d.x===b.x&&d.y===b.y)?.ore ?? 'iron';
+  }
+  productionSeconds(b:Building):number {
+    return b.type==='harvester'?C.harvesterSeconds:this.oreAt(b)==='gold'?C.mining.goldDrillSeconds:C.drillSeconds;
   }
   invalidateWorld():void {
     this.indexedBuildings=-1;this.topologyRevision++;this.network.invalidate();
@@ -275,19 +289,19 @@ export class Simulation {
     return this.assign(id)?null:'Affectez un travailleur disponible pour récupérer physiquement la ressource.';
   }
   demolitionPlan(id:number){return inspectDemolition(this,id);}
-  demolish(id:number,deferred=false,expected?:Pick<DemolitionPlan,'wheat'|'iron'|'reserved'|'missingPlaces'>):string|null {
+  demolish(id:number,deferred=false,expected?:Pick<DemolitionPlan,'wheat'|'iron'|'gold'|'reserved'|'missingPlaces'>):string|null {
     const plan=this.demolitionPlan(id);
     if(!plan)return 'Construction introuvable.';
     if(plan.error)return plan.error;
     if(plan.pending)return 'Démontage déjà en attente.';
-    if(expected&&(['wheat','iron','reserved','missingPlaces'] as const).some(key=>expected[key]!==plan[key]))return 'Les conditions ont changé. Vérifiez les stocks et le relogement avant de confirmer.';
+    if(expected&&(['wheat','iron','gold','reserved','missingPlaces'] as const).some(key=>expected[key]!==plan[key]))return 'Les conditions ont changé. Vérifiez les stocks et le relogement avant de confirmer.';
     if(plan.waiting&&!deferred)return plan.waiting;
     if(!plan.waiting){this.finishDemolition(id);return null;}
     const target=this.state.buildings.find(b=>b.id===id)??this.state.conveyors.find(b=>b.id===id)!;
     target.demolishing=true;
     this.redirectDeliveries(id);
     this.invalidateWorld();
-    if(plan.wheat+plan.iron&&!this.workers(id).length)this.assign(id);
+    if(plan.wheat+plan.iron+plan.gold&&!this.workers(id).length)this.assign(id);
     return null;
   }
   cancelDemolition(id:number):string|null {
@@ -319,14 +333,15 @@ export class Simulation {
     arm.direction=((arm.direction+1)%4) as Direction;arm.phase='idle';arm.progress=0;return null;
   }
   setArmFilter(id:number,filter:Resource|'all'):boolean {
-    const arm=this.state.buildings.find(b=>b.id===id)?.arm;if(!arm||!['all','wheat','iron'].includes(filter))return false;
+    const arm=this.state.buildings.find(b=>b.id===id)?.arm;if(!arm||!['all','wheat','iron','gold'].includes(filter))return false;
     arm.filter=filter;return true;
   }
   reservedFood(id:number):number {this.ensureWorld();return this.reservations.count(id);}
   exportable(b:Building,resource:Resource):number {
+    if(resource==='gold')return b.type==='drill'&&this.oreAt(b)==='gold'?b.stock!:0;
     if(b.type==='hall')return Math.max(0,this.state[resource]-(resource==='wheat'?this.reservedFood(b.id):0));
     if(b.type==='warehouse')return resource==='wheat'?exportedWheat(b.inventory!.wheat,b.demolishing?0:b.minimumFood??0,this.reservedFood(b.id)):b.inventory!.iron;
-    if(b.type==='drill')return resource==='iron'?b.stock!:0;
+    if(b.type==='drill')return resource===this.oreAt(b)?b.stock!:0;
     if(b.type==='harvester')return resource==='wheat'?b.stock!:0;
     return 0;
   }
@@ -340,16 +355,17 @@ export class Simulation {
     if(belt){if(!belt.item||(filter!=='all'&&belt.item.resource!==filter))return null;const item=belt.item;belt.item=null;return item;}
     const b=this.objectAt(p);if(!b)return null;
     const preferred=last==='wheat'?'iron':'wheat';
-    const candidates:Resource[]=filter==='all'?[preferred,last]:[filter];
+    const candidates:Resource[]=filter==='all'?[preferred,last,...(['gold','wheat','iron'] as Resource[]).filter(r=>r!==preferred&&r!==last)]:[filter];
     const resource=candidates.find(r=>this.exportable(b,r)>0);if(!resource)return null;
     if(b.type==='hall'){this.state[resource]--;this.rates.record(resource,-1);}
-    else if(b.type==='warehouse')b.inventory![resource]--;else b.stock!--;
+    else if(b.type==='warehouse'&&resource!=='gold')b.inventory![resource]--;else b.stock!--;
     return {id:this.state.nextId++,resource,progress:0,entry:0};
   }
   putAt(p:Point,item:TransportItem):boolean {
     const belt=this.beltAt(p);
     if(belt){if(belt.item||belt.demolishing)return false;item.progress=.5;item.entry=opposite(belt.direction);belt.item=item;return true;}
     const b=this.objectAt(p);if(!b||b.demolishing)return false;
+    if(item.resource==='gold'){if(b.type==='hall'||b.type==='warehouse'){this.receiveGold(1);return true;}return false;}
     if(b.type==='hall'){this.state[item.resource]++;this.rates.record(item.resource,1);return true;}
     if(b.type==='warehouse'&&b.inventory!.wheat+b.inventory!.iron<C.warehouseCapacity){b.inventory![item.resource]++;return true;}
     return false;
@@ -380,7 +396,7 @@ export class Simulation {
     if(food.hungryFor===null){if(food.mealClock+1e-8<C.foodSeconds)return false;food.hungryFor=0;food.retry=0;}
     food.hungryFor+=dt;
     if(food.hungryFor+1e-8>=C.famineGrace){
-      this.releaseMeal(v);this.state.lostCargo[v.cargoType]+=v.cargo;this.state.villagers=this.state.villagers.filter(other=>other!==v);return true;
+      this.releaseMeal(v);this.state.lostCargo[v.cargoType]=(this.state.lostCargo[v.cargoType]??0)+v.cargo;this.state.villagers=this.state.villagers.filter(other=>other!==v);return true;
     }
     food.retry=Math.max(0,food.retry-dt);
     if(food.targetId===null&&food.retry<=0){this.findMeal(v);food.retry=C.foodRetrySeconds;}
@@ -416,7 +432,7 @@ export class Simulation {
       if (s.birthClock >= C.birthSeconds && !this.spawn()) s.birthClock = 0;
     }
     for (const b of s.buildings.filter(b => b.type === 'drill'||b.type==='harvester')) {
-      const capacity=b.type==='harvester'?C.harvesterStorage:C.drillStorage,seconds=b.type==='harvester'?C.harvesterSeconds:C.drillSeconds;
+      const capacity=b.type==='harvester'?C.harvesterStorage:C.drillStorage,seconds=this.productionSeconds(b);
       if (b.demolishing || b.stock! >= capacity) continue;
       b.productionClock! += dt;
       while (b.productionClock! + 1e-8 >= seconds && b.stock! < capacity) {
@@ -429,7 +445,7 @@ export class Simulation {
     for (const v of [...s.villagers].sort((a,b)=>a.id-b.id)) if(!this.updateFood(v,dt))this.updateVillager(v,dt);
     for(const b of [...s.buildings,...s.conveyors])if(b.demolishing){
       const plan=this.demolitionPlan(b.id)!;
-      if(plan.wheat+plan.iron&&!this.workers(b.id).length)this.assign(b.id);
+      if(plan.wheat+plan.iron+plan.gold&&!this.workers(b.id).length)this.assign(b.id);
       this.finishDemolition(b.id);
     }
     s.shortage=this.humans.some(v=>v.food?.hungryFor!==null);
@@ -457,11 +473,11 @@ export class Simulation {
       }
       if (field.type === 'drill'||field.type==='harvester') {
         const amount = Math.min(C.transportCapacity, field.stock!);
-        if (amount > 0) { field.stock! -= amount; v.cargo = amount; v.cargoType = field.type==='harvester'?'wheat':'iron'; this.startDelivery(v, field); }
+        if (amount > 0) { field.stock! -= amount; v.cargo = amount; v.cargoType = field.type==='harvester'?'wheat':this.oreAt(field); this.startDelivery(v, field); }
         return;
       }
       v.work += dt;
-      if (v.work + 1e-8 >= (field.type === 'deposit' ? C.miningSeconds : C.harvestSeconds)) { v.work = 0; v.cargoType = field.type === 'deposit' ? 'iron' : 'wheat'; v.cargo = field.type === 'deposit' ? C.miningAmount : C.harvestAmount; this.startDelivery(v, field); }
+      if (v.work + 1e-8 >= (field.type === 'deposit' ? this.oreAt(field)==='gold'?C.mining.goldManualSeconds:C.miningSeconds : C.harvestSeconds)) { v.work = 0; v.cargoType = field.type === 'deposit' ? this.oreAt(field) : 'wheat'; v.cargo = field.type === 'deposit' ? C.miningAmount : C.harvestAmount; this.startDelivery(v, field); }
       return;
     }
     const target = v.phase === 'returning' ? s.buildings.find(b => b.id === (v.deliveryId ?? this.hall.id)) : v.phase === 'outbound' ? field : undefined;

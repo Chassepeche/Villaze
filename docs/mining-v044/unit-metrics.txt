@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/user/Bureau/Villaze-v041
+
+stdout | src/game/mining-v044.test.ts > V0.4.4 mining & exploration > valide 1000 seeds : déterminisme, espacement, accès, variété et budget de génération
+V044 1000 seeds: total=98.85ms, median=0.037ms, p95=0.071ms, max=17.080ms; maps=1000, shapes=8000, sectors=4
+
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > valide 1000 seeds : déterminisme, espacement, accès, variété et budget de génération 4164ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > utilise le repli déterministe sans relâcher les contraintes 53ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > extraction manuelle et livraison du iron sans revenu anticipé 34ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > extraction manuelle et livraison du gold sans revenu anticipé 18ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > foreuse d’or : débit borné, transporteurs atomiques, réception entrepôt même plein et absence de réexport 14ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > bras et convoyeurs livrent l’or, avec sauvegarde en transit sans duplication 13ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > deux transporteurs retirent un lot une seule fois et le livrent sans double crédit 24ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > une cargaison d’or perdue par famine ne crédite aucun revenu 4ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > le filtre par défaut transporte l’or et un récepteur absent conserve le minerai dans le bras 7ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > l’inspection accepte l’or dans un entrepôt plein 4ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > démontage conserve le minerai d’or et évacue son stock avant suppression 19ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > préserve une ancienne V5 et une V3 avec infrastructures, sans y ajouter de gisement 6ms
+ ✓ src/game/mining-v044.test.ts > V0.4.4 mining & exploration > refuse minerai invalide et foreuse incompatible dans une sauvegarde 1ms
+stdout | src/game/performance.test.ts > benchmark V0.4 > simule 100 travailleurs, plus de 1000 convoyeurs et 100 bras pendant deux minutes
+V0.4 benchmark: 100 travailleurs, 1100 convoyeurs, 100 bras; tick CPU médian 1.80 ms, p95 5.55 ms, max 128.18 ms
+
+ ✓ src/game/performance.test.ts > benchmark V0.4 > simule 100 travailleurs, plus de 1000 convoyeurs et 100 bras pendant deux minutes 6654ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  21:07:16
+   Duration  7.23s (tests 98%, import 1%, transform 1%)
+

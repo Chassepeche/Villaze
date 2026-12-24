@@ -2,6 +2,7 @@ import {Simulation,initialState} from './model';
 import type {Direction} from './automation';
 export function benchmarkVillage():Simulation {
  const s=new Simulation(initialState(42));s.state.gold=100000;s.state.iron=100000;s.state.wheat=10000;
+ s.state.deposits=s.state.deposits.slice(0,5); // Fixed historical benchmark layout.
  [[24,23],[8,8],[60,8],[80,8],[90,30]].forEach(([x,y],i)=>{s.state.deposits[i].x=x;s.state.deposits[i].y=y;});s.invalidateWorld();
  const build=(type:Parameters<Simulation['build']>[0],x:number,y:number,d:Direction=0)=>{const error=s.build(type,x,y,d);if(error)throw new Error(`${type} ${x},${y}: ${error}`);return s.state.buildings.at(-1)!;};
  const line=(p:number[][])=>{const error=s.buildConveyors(p.map(([x,y])=>({x,y})));if(error)throw new Error(error);};

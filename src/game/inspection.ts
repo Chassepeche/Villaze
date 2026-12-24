@@ -16,7 +16,7 @@ export function inspectFlow(sim:Simulation,id:number):FlowInspection {
  const destinationError=(p:Point):string|null=>{
   const b=sim.objectAt(p),next=sim.beltAt(p);
   if(b?.demolishing||next?.demolishing)return 'Destination en cours de démontage.';
-  if(b?.type==='warehouse'&&b.inventory!.wheat+b.inventory!.iron>=C.warehouseCapacity)return 'Entrepôt plein.';
+  if(resource!=='gold'&&b?.type==='warehouse'&&b.inventory!.wheat+b.inventory!.iron>=C.warehouseCapacity)return 'Entrepôt plein.';
   if(next||b?.type==='hall'||b?.type==='warehouse')return null;
   return 'Sortie du bras sans récepteur compatible.';
  };
@@ -28,7 +28,7 @@ export function inspectFlow(sim:Simulation,id:number):FlowInspection {
   const receivers=arms.get(key)??[];
   if(!receivers.length)return result('Sortie sans récepteur : un bras mécanique est nécessaire.',belt);
   const compatible=receivers.filter(b=>b.arm!.phase!=='idle'||b.arm!.filter==='all'||!resource||b.arm!.filter===resource);
-  if(!compatible.length)return result(`Filtre du bras incompatible avec ${resource==='iron'?'le fer':'le blé'}.`,receivers[0]);
+  if(!compatible.length)return result(`Filtre du bras incompatible avec ${resource==='gold'?'l’or':resource==='iron'?'le fer':'le blé'}.`,receivers[0]);
   const armBuilding=[...compatible].sort((a,b)=>Number(!!destinationError(adjacent(a,a.arm!.direction)))-Number(!!destinationError(adjacent(b,b.arm!.direction)))||a.id-b.id)[0],arm=armBuilding.arm!;
   cells.push({x:armBuilding.x,y:armBuilding.y,direction:arm.direction});
   if(armBuilding.demolishing)return result('Bras en cours de démontage.',armBuilding);

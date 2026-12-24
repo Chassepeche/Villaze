@@ -66,7 +66,7 @@ function refresh(): void {
   hud.update(simulation);
   updateConstruction(app, s);
   const hungry=simulation.humans.filter(v=>v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined);
-  setText(document.querySelector('#famine')!, hungry.length ? `Pénurie de blé — ${hungry.length} humain(s) affamé(s). Décès possible dans ${Math.max(0,Math.ceil(C.famineGrace-s.famineClock))} s. Pertes : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.` : (s.lostCargo.wheat+s.lostCargo.iron?`Pertes de famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer.`:''));
+  setText(document.querySelector('#famine')!, hungry.length ? `Pénurie de blé — ${hungry.length} humain(s) affamé(s). Décès possible dans ${Math.max(0,Math.ceil(C.famineGrace-s.famineClock))} s. Pertes : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer, ${s.lostCargo.gold??0} minerai d’or.` : (s.lostCargo.wheat+s.lostCargo.iron+(s.lostCargo.gold??0)?`Pertes de famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer, ${s.lostCargo.gold??0} minerai d’or.`:''));
   document.querySelector('#cancel')!.toggleAttribute('hidden', !buildType);
   setText(document.querySelector('#placement-help')!, buildType==='conveyor'?`Glisser pour tracer. R : orientation ${DIRECTION_NAMES[constructionDirection]}. Bouton droit ou flèches : caméra.`:buildType==='inserter'?`Cliquer pour placer. R : sortie ${DIRECTION_NAMES[constructionDirection]}.`:buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : 'Cliquer sur un bâtiment pour le sélectionner.');
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b => { const pressed = String(b.dataset.build === buildType); if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed); });
@@ -78,10 +78,15 @@ function refresh(): void {
     lastSelectionHtml = html;
     const activeId = document.activeElement?.id;
     const open=selection.querySelector<HTMLDetailsElement>('#destination-list')?.open;
+    const sidebar=selection.closest('aside');
+    const scrollTop=sidebar?.scrollTop??0;
     selection.innerHTML = html;
     if(open){const details=selection.querySelector<HTMLDetailsElement>('#destination-list');if(details)details.open=true;}
     if (activeId&&!obsoleteDestination) document.getElementById(activeId)?.focus({ preventScroll: true });
+    if(sidebar)sidebar.scrollTop=scrollTop;
   }
+  const progress=selection.querySelector('progress');
+  if(progress)progress.value=s.buildings.find(b=>b.id===selected)?.productionClock??0;
   const flow=selection.querySelector('#flow-hint');if(flow)setText(flow,scene.inspectionId===selected?scene.flowInspection?.cause??'':'');
 }
 function changed(text?: string): void { if (text) { message.textContent = text; message.dataset.tone = /impossible|insuffisant|manque|pas assez|déjà|bloqué|refus|endommag|inaccessible|entier entre/i.test(text) ? 'danger' : 'success'; } persist(); refresh(); }
@@ -120,7 +125,7 @@ app.addEventListener('click', event => {
     case 'confirm-demolition':{
       const id=Number(button.dataset.demolitionId);
       if(event.detail>1||id!==demolitionReview||id!==selected)break;
-      const expected={wheat:Number(button.dataset.wheat),iron:Number(button.dataset.iron),reserved:Number(button.dataset.reserved),missingPlaces:Number(button.dataset.missing)};
+      const expected={wheat:Number(button.dataset.wheat),iron:Number(button.dataset.iron),gold:Number(button.dataset.gold),reserved:Number(button.dataset.reserved),missingPlaces:Number(button.dataset.missing)};
       const error=simulation.demolish(id,true,expected);demolitionReview=error?id:null;
       if(!error){selected=null;scene.selected=null;scene.highlightedWarehouse=null;}
       changed(error??'Démontage validé. Les ressources restent transportées physiquement.');break;

@@ -3,7 +3,7 @@ import {solidPng} from './helpers/png';
 import {Simulation,initialState,type State} from '../src/game/model';
 import {benchmarkVillage} from '../src/game/benchmark.test-helpers';
 import type {Direction} from '../src/game/automation';
-function world(){const s=new Simulation(initialState(1));s.state.gold=10000;s.state.iron=10000;s.state.wheat=100;[[24,23],[10,12],[33,6],[55,14],[80,10]].forEach(([x,y],i)=>{s.state.deposits[i].x=x;s.state.deposits[i].y=y;});s.invalidateWorld();return s;}
+function world(){const s=new Simulation(initialState(1));s.state.gold=10000;s.state.iron=10000;s.state.wheat=100;s.state.deposits=s.state.deposits.slice(0,5);[[24,23],[10,12],[33,6],[55,14],[80,10]].forEach(([x,y],i)=>{s.state.deposits[i].x=x;s.state.deposits[i].y=y;});s.invalidateWorld();return s;}
 function build(s:Simulation,type:Parameters<Simulation['build']>[0],x:number,y:number,d:Direction=0){const error=s.build(type,x,y,d);if(error)throw new Error(error);return s.state.buildings.at(-1)!;}
 function line(s:Simulation,p:number[][]){const error=s.buildConveyors(p.map(([x,y])=>({x,y})));if(error)throw new Error(error);}
 async function start(page:Page,state:State,controlled=false){

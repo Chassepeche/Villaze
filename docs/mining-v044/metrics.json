@@ -1,0 +1,44 @@
+{
+  "seeds": 1000,
+  "seedRange": [
+    0,
+    999
+  ],
+  "distinctMaps": 1000,
+  "distinctRockClusters": 8000,
+  "goldDirectionSectors": 4,
+  "generationMs": {
+    "total": 98.85,
+    "median": 0.037,
+    "p95": 0.071,
+    "max": 17.08
+  },
+  "simulation": {
+    "workers": 100,
+    "conveyors": 1100,
+    "inserters": 100,
+    "tickMs": {
+      "median": 1.8,
+      "p95": 5.55,
+      "max": 128.18
+    }
+  },
+  "note": "Local execution concurrent with Chromium validation; timings depend on system load.",
+  "validation": {
+    "unitTests": 178,
+    "pythonTests": 4,
+    "browserScenariosValidated": 53,
+    "browserFullRunPassed": 52,
+    "browserFullRunFixtureFailure": 1,
+    "correctedFixtureRetryPassed": 1,
+    "finalPlaywrightStatus": "passed",
+    "screenshots": 28
+  },
+  "browserBenchmark": {
+    "frameMedianMs": 82.1,
+    "frameP95Ms": 126,
+    "updateMedianMs": 3.3,
+    "updateP95Ms": 9.1,
+    "renderer": "WebGL / SwiftShader"
+  }
+}

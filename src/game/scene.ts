@@ -1,5 +1,6 @@
 import {InteractionRenderer} from './interaction-renderer';
 import {constructionTemplate,inspectFlow,type ConstructionTemplate,type FlowInspection} from './inspection';
+import { depositRocks } from './deposits';
 import Phaser from 'phaser';
 import { wheelZoom, cameraAxisBounds } from './zoom';
 import { uiColor, uiColorNumber } from '../ui/theme';
@@ -13,7 +14,7 @@ import { Simulation, contains, type Villager } from './model';
 export interface SceneHooks {
   buildType(): Buildable | 'conveyor' | null;
   toolDirection():Direction;
-  toolFilter():'all'|'iron'|'wheat';
+  toolFilter():'all'|'iron'|'wheat'|'gold';
   sampleTool(template:ConstructionTemplate):void;
   flowHint(text:string):void;
   rotateTool():void;
@@ -193,14 +194,26 @@ export class VillageScene extends Phaser.Scene {
       for (const b of sites) {
         const d = C.buildings[b.type], x = b.x * C.tile, y = b.y * C.tile;
         const sprite = this.assets.building(b);
-        if (!sprite&&b.type!=='harvester') g.fillStyle(d.color).fillRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
-        if (!sprite || b.id === this.selected || b.id === this.highlightedWarehouse) g.lineStyle(b.id === this.highlightedWarehouse || b.id === this.selected ? 3 : 1, b.id === this.highlightedWarehouse ? 0xe7a329 : b.id === this.selected ? this.selectionColor : 0x5d655b).strokeRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
+        if (!sprite&&b.type!=='harvester'&&b.type!=='deposit') g.fillStyle(d.color).fillRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
+        if ((!sprite&&b.type!=='deposit') || b.id === this.selected || b.id === this.highlightedWarehouse) g.lineStyle(b.id === this.highlightedWarehouse || b.id === this.selected ? 3 : 1, b.id === this.highlightedWarehouse ? 0xe7a329 : b.id === this.selected ? this.selectionColor : 0x5d655b).strokeRect(x + 2, y + 2, d.width * C.tile - 4, d.height * C.tile - 4);
         if (!sprite && b.type === 'field') {
           g.lineStyle(2, 0x8c7c34, 0.6);
           for (let i = 1; i < d.width; i++) g.lineBetween(x + i * C.tile, y + 7, x + i * C.tile, y + d.height * C.tile - 7);
         }
         if (!sprite && b.type === 'warehouse') g.lineStyle(2, 0x596354).strokeRect(x + 10, y + 10, 44, 44);
-        if (!sprite && b.type === 'deposit') g.fillStyle(0xd0b7d4).fillTriangle(x + 16, y + 5, x + 5, y + 25, x + 27, y + 25);
+        if (!sprite && b.type === 'deposit') {
+          const gold=b.ore==='gold';
+          for(const rock of depositRocks(b.shapeSeed??((b.x*73856093)^(b.y*19349663)))) {
+            const rx=x+rock.x,ry=y+rock.y,r=rock.radius,c=rock.cut;
+            const points=[{x:rx-r+c,y:ry-r},{x:rx+r-c,y:ry-r},{x:rx+r,y:ry-r+c},{x:rx+r,y:ry+r-c},{x:rx+r-c,y:ry+r},{x:rx-r,y:ry+r},{x:rx-r,y:ry-r+c}];
+            g.fillStyle(0x263e35,.35).fillRect(rx-r+1,ry+r-1,r*2,3);
+            g.fillStyle(gold?0x796442:0x675e70).fillPoints(points,true);
+            g.fillStyle(gold?0xd4a638:0x9d8da6).fillRect(rx-r+c,ry-r+1,Math.max(2,r*2-c*2),r);
+            g.fillStyle(gold?0xffe69b:0xd3c5da).fillRect(rx-r+c,ry-r+1,Math.max(2,r-c),2);
+            g.fillStyle(gold?0xf5c84f:0xb8a5c3).fillRect(rx+1,ry,2,Math.max(2,r-1));
+          }
+        }
+        if(b.type==='drill'&&this.simulation.oreAt(b)==='gold')g.fillStyle(0xffcf48).fillRect(x+11,y+2,10,4);
         if (!sprite && b.type === 'drill') { g.lineStyle(3, b.stock! < C.drillStorage ? 0xabc4cc : 0x414951).strokeCircle(x + 16, y + 16, 8); }
         if (!sprite && b.type === 'hall') g.fillStyle(0xe4e9ef).fillRect(x + 40, y + 36, 16, 24);
         if(!sprite&&b.type==='harvester'){g.lineStyle(2,0x8c7c34);for(let i=1;i<3;i++)g.lineBetween(x+i*32,y+4,x+i*32,y+60);g.fillStyle(0x697568).fillRect(x+34,y+16,28,32);}
@@ -238,7 +251,7 @@ export class VillageScene extends Phaser.Scene {
       if (!sprite) { if (v.kind === 'robot') g.fillRect(x - 6, y - 6, 12, 12); else g.fillCircle(x, y, 6); }
       if (!sprite || v.id === this.selected) g.lineStyle(v.id === this.selected ? 3 : 1, v.id === this.selected ? 0xe7a329 : 0xffffff).strokeCircle(x, y, 6);
       const cargo = this.assets.cargo(v, position);
-      if (v.cargo && !cargo) g.fillStyle(v.cargoType === 'iron' ? 0x9c6f9e : 0xe9c344).fillRect(x + 4, y - 9, 6, 6);
+      if (v.cargo && !cargo) g.fillStyle(v.cargoType === 'gold' ? 0xffcf48 : v.cargoType === 'iron' ? 0x9c6f9e : 0xe9c344).fillRect(x + 4, y - 9, 6, 6);
       if(v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined)g.lineStyle(2,0xc34638).strokeCircle(x,y,9);
       if (v.phase === 'working'&&v.food?.hungryFor==null) g.fillStyle(0x274d35).fillRect(x - 9, y + 9, 18 * v.work / C.harvestSeconds, 3);
     }

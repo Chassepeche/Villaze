@@ -139,7 +139,8 @@ test('V0.1 : migration dans Chromium, activité sélectionnée et détail des fl
   const legacy = await readSave(page);
   legacy.version = 1; delete legacy.iron; delete legacy.deposits;
   for (const v of legacy.villagers) delete v.cargoType;
-  await page.evaluate(data => localStorage.setItem('villaze-v01', JSON.stringify(data)), legacy);
+  // Install the V1 fixture before application boot, so the previous scene cannot autosave over it.
+  await page.addInitScript(data => localStorage.setItem('villaze-v01', JSON.stringify(data)), legacy);
   await page.reload(); await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('#resources')).toContainText('Fer : 0');
   await expect(page.getByRole('status')).not.toContainText('endommagée');
