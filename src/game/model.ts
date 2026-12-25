@@ -1,3 +1,4 @@
+import type { RobotCommand } from './robot-command';
 import { generateDeposits } from './deposits';
 import { randomHouseVariant, discoverHouseVariants } from './house-appearance';
 import {inspectDemolition,type DemolitionPlan} from './demolition';
@@ -8,6 +9,7 @@ import { CONFIG as C, type BuildingType, type Buildable } from './config';
 export interface Point { x: number; y: number }
 export interface Building extends Point { ore?: 'iron' | 'gold'; shapeSeed?: number; houseVariant?: string; demolishing?: boolean; id: number; type: BuildingType; warehouseNumber?: number; stock?: number; productionClock?: number; inventory?: { wheat: number; iron: number }; destinationId?: number; parentFieldId?: number; minimumFood?: number; arm?: InserterState }
 export interface Villager extends Point {
+  robotCommand?: RobotCommand;
   food: FoodState|null;
   deliveryId: number | null; problem: 'full' | 'unreachable' | null;
   kind: 'robot' | 'human';
@@ -130,7 +132,7 @@ export class Simulation {
   get humans(): Villager[] { return this.state.villagers.filter(v => v.kind === 'human'); }
   get robots(): Villager[] { return this.state.villagers.filter(v => v.kind === 'robot'); }
   get capacity(): number { return C.hallCapacity + this.state.buildings.filter(b => b.type === 'house').length * C.houseCapacity; }
-  get available(): Villager[] { return this.state.villagers.filter(v => v.fieldId === null); }
+  get available(): Villager[] { return this.state.villagers.filter(v => v.fieldId === null && !v.robotCommand); }
   workers(id: number): Villager[] { return this.state.villagers.filter(v => v.fieldId === id); }
   placementError(type: Buildable, x: number, y: number): string | null {
     const d = C.buildings[type], s = this.state;
@@ -200,7 +202,54 @@ export class Simulation {
   }
   unassign(fieldId: number): boolean {
     const v = this.workers(fieldId).at(-1); if (!v) return false;
+    delete v.robotCommand;
     v.fieldId = null; v.problem = null; v.work = 0; v.path = []; v.phase = v.cargo ? 'returning' : 'idle'; return true;
+  }
+  /** Orders use the existing worksite eligibility, capacities, routes and delivery state. */
+  commandRobot(id: number, target: Point): string | null {
+    const v=this.robots.find(robot=>robot.id===id);
+    if(!v)return 'Sélectionnez un robot.';
+    if(!inMap(target))return 'Commande impossible : destination hors de la carte.';
+    const site=this.objectAt(target)??(this.beltAt(target)?.item?this.worksite(this.beltAt(target)!.id):undefined);
+    if(site&&(!this.worksite(site.id)||site.demolishing))return 'Commande impossible : aucune tâche compatible sur ce bâtiment.';
+    if(site&&this.workers(site.id).filter(worker=>worker!==v).length>=this.workerLimit(site))return 'Commande impossible : ce lieu de travail est complet.';
+    const goals=site?perimeter(site,this.sites):walkable(target,this.sites)?[{...target}]:[];
+    const route=findPath(v,goals,this.sites);
+    if(route===null)return 'Destination inaccessible.';
+    const previous=v.robotCommand?v.robotCommand.automaticSiteId:v.fieldId;
+    v.robotCommand=site?{kind:'work',siteId:site.id,automaticSiteId:previous}:{kind:'move',target:{...target},automaticSiteId:previous};
+    v.fieldId=site?.id??null;v.work=0;v.idle=0;v.problem=null;
+    if(site&&v.cargo){v.phase='returning';v.path=[];}
+    else{v.phase=site?'outbound':'idle';v.path=joinRoute(v,route);}
+    return null;
+  }
+  automateRobot(id: number): boolean {
+    const v=this.robots.find(robot=>robot.id===id),command=v?.robotCommand;
+    if(!v||!command)return false;
+    const site=this.worksite(command.automaticSiteId);
+    v.fieldId=site&&!site.demolishing&&this.workers(site.id).filter(worker=>worker!==v).length<this.workerLimit(site)?site.id:null;
+    delete v.robotCommand;v.work=0;v.idle=0;v.path=[];v.problem=null;
+    v.phase=v.cargo?'returning':v.fieldId!==null?'outbound':'idle';
+    return true;
+  }
+  private updateRobotCommand(v: Villager, dt: number): boolean {
+    const command=v.robotCommand;if(v.kind!=='robot'||!command)return false;
+    if(command.kind==='work'){
+      const site=this.worksite(command.siteId);
+      if(!site||site.demolishing||v.fieldId!==command.siteId){this.automateRobot(v.id);return false;}
+      // A one-shot belt recovery finishes using its normal physical delivery.
+      if(site.type==='inserter'&&!this.beltAt(site)?.item&&!this.state.buildings.find(b=>b.id===site.id)?.arm?.item&&v.cargo===0){this.automateRobot(v.id);return false;}
+      return false;
+    }
+    if(!v.path.length){
+      const route=walkable(command.target,this.sites)?findPath(v,[command.target],this.sites):null;
+      if(route===null){this.automateRobot(v.id);v.problem='unreachable';return false;}
+      v.path=joinRoute(v,route);
+      if(!v.path.length){this.automateRobot(v.id);return false;}
+    }
+    moveWorker(v,v.path,dt);
+    if(!v.path.length)this.automateRobot(v.id);
+    return true;
   }
   setDestination(siteId: number, destinationId: number): boolean {
     const site = this.sites.find(b => b.id === siteId && ['field', 'deposit', 'drill', 'harvester'].includes(b.type));
@@ -442,12 +491,15 @@ export class Simulation {
     }
     this.network.step(s.conveyors,dt);
     stepInserters(s.buildings,this,dt);
-    for (const v of [...s.villagers].sort((a,b)=>a.id-b.id)) if(!this.updateFood(v,dt))this.updateVillager(v,dt);
+    for (const v of [...s.villagers].sort((a,b)=>a.id-b.id)) if(!this.updateFood(v,dt)&&!this.updateRobotCommand(v,dt))this.updateVillager(v,dt);
     for(const b of [...s.buildings,...s.conveyors])if(b.demolishing){
       const plan=this.demolitionPlan(b.id)!;
       if(plan.wheat+plan.iron+plan.gold&&!this.workers(b.id).length)this.assign(b.id);
       this.finishDemolition(b.id);
     }
+    // One-shot recoveries clear their assignment inside updateVillager. Save only a
+    // consistent command state, including on the very tick the item is picked up.
+    for(const v of s.villagers)if(v.robotCommand?.kind==='work'&&v.fieldId!==v.robotCommand.siteId)this.automateRobot(v.id);
     s.shortage=this.humans.some(v=>v.food?.hungryFor!==null);
     s.famineClock=Math.max(0,...this.humans.map(v=>v.food?.hungryFor??0));s.deathClock=0;
   }
@@ -476,7 +528,7 @@ export class Simulation {
         if (amount > 0) { field.stock! -= amount; v.cargo = amount; v.cargoType = field.type==='harvester'?'wheat':this.oreAt(field); this.startDelivery(v, field); }
         return;
       }
-      v.work += dt;
+      v.work += dt*(v.kind==='robot'&&v.robotCommand?.kind==='work'&&v.robotCommand.siteId===field.id?C.robot.directWorkMultiplier:1);
       if (v.work + 1e-8 >= (field.type === 'deposit' ? this.oreAt(field)==='gold'?C.mining.goldManualSeconds:C.miningSeconds : C.harvestSeconds)) { v.work = 0; v.cargoType = field.type === 'deposit' ? this.oreAt(field) : 'wheat'; v.cargo = field.type === 'deposit' ? C.miningAmount : C.harvestAmount; this.startDelivery(v, field); }
       return;
     }
@@ -484,7 +536,7 @@ export class Simulation {
     if (v.phase === 'returning' && !target) { v.problem = 'unreachable'; return; }
     if (target && v.path.length === 0) {
       const route = findPath(v, perimeter(target, this.sites), this.sites);
-      if (route === null) { v.problem = 'unreachable'; return; }
+      if (route === null) { if(v.robotCommand)this.automateRobot(v.id);v.problem = 'unreachable'; return; }
       v.problem = null;
       v.path = route;
       if (!route.length && Number.isInteger(v.x) && Number.isInteger(v.y)) {

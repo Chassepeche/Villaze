@@ -1,0 +1,6 @@
+{
+  "seed": 17,
+  "simulationSecondsUntilRecruitmentAvailable": 48,
+  "robots": 1,
+  "humansAfterClick": 1
+}

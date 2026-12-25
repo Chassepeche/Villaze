@@ -1,5 +1,6 @@
 export const CONFIG = {
   tile: 32, mapSize: 100, step: 0.1, startingGold: 200, startingWheat: 4,
+  robot: { directWorkMultiplier: 2.5 },
   startingPopulation: 1, hallCapacity: 2, houseCapacity: 4,
   birthSeconds: 60, birthFood: 12, foodSeconds: 30, foodPerPerson: 1,
   taxSeconds: 20, taxPerPerson: 1, harvestSeconds: 8, harvestAmount: 1,

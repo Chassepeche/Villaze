@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+import { ConveyorRenderer } from './conveyor-renderer';
+import type { Direction } from './automation';
 import { CharacterRenderer } from './character-renderer';
+import { RobotRenderer } from './robot-renderer';
 type WorkerImage = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 import { ASSETS, assetPath, buildingAsset, fitSize, hasStaticFrame, textureKey, workerAsset, houseAssetId, type HouseAssetId, type AssetId } from './asset-catalog';
 import { CONFIG as C } from './config';
@@ -24,9 +27,13 @@ export class AssetRenderer {
   private validHouseVariants: string[] = [];
   private houseCatalog = discoverHouseVariants(files);
   private characters: CharacterRenderer;
-  constructor(private scene: Phaser.Scene) { this.characters = new CharacterRenderer(scene); }
+  private robots: RobotRenderer;
+  private conveyors: ConveyorRenderer;
+  constructor(private scene: Phaser.Scene) { this.characters = new CharacterRenderer(scene); this.robots = new RobotRenderer(scene); this.conveyors = new ConveyorRenderer(scene); }
   preload(): void {
     this.characters.preload(files);
+    this.robots.preload(files);
+    this.conveyors.preload();
     for (const id of Object.keys(ASSETS) as AssetId[]) {
       const path = assetPath(id, files);
       if (path) this.scene.load.image(textureKey(id), path);
@@ -53,6 +60,8 @@ export class AssetRenderer {
     });
     simulation?.setHouseVariants(this.validHouseVariants);
     this.characters.prepare();
+    this.robots.prepare();
+    this.conveyors.prepare();
     this.scene.events.once('shutdown', () => this.destroy());
   }
   private exists = (id: AssetId): boolean => this.scene.textures.exists(textureKey(id));
@@ -115,10 +124,10 @@ export class AssetRenderer {
     if(b.arm)this.buildingImages.get(b.id)!.setRotation(b.arm.direction*Math.PI/2);
     return true;
   }
-  beginWorkersFrame(): void { this.characters.beginFrame(); }
-  rebaseWorkers(): void { this.characters.rebase(); }
+  beginWorkersFrame(): void { this.characters.beginFrame(); this.robots.beginFrame(); }
+  rebaseWorkers(): void { this.characters.rebase(); this.robots.rebase(); }
   worker(v: Villager, position: Point, elapsed: number = C.step, targetX?: number, targetY?: number): boolean {
-    const animated = this.characters.worker(v, position, elapsed, targetX, targetY);
+    const animated = v.kind === 'robot' ? this.robots.worker(v, position, elapsed) : this.characters.worker(v, position, elapsed, targetX, targetY);
     if (animated) {
       const old = this.workerImages.get(v.id);
       if (old && old !== animated) old.destroy();
@@ -133,13 +142,13 @@ export class AssetRenderer {
     this.workerImages.get(v.id)!.setOrigin(0.5, 1);
     return true;
   }
-  workerContains(id: number, point: Point): boolean | undefined { return this.workerImages.get(id)?.getBounds().contains(point.x, point.y); }
+  workerContains(id: number, point: Point): boolean | undefined { return this.robots.contains(id, point) ?? this.workerImages.get(id)?.getBounds().contains(point.x, point.y); }
   cargo(v: Villager, position: Point): boolean {
     const asset = v.cargoType === 'gold' ? 'goldCargo' : v.cargoType === 'iron' ? 'ironCargo' : 'wheatCargo';
-    const anchor = this.characters.cargoAnchor(v.id);
+    const anchor = this.robots.cargoAnchor(v.id) ?? this.characters.cargoAnchor(v.id);
     if (!v.cargo || !this.exists(asset)) {
       this.remove(this.cargoImages, v.id);
-      if (v.cargo && anchor) { this.characters.cargoFallback(v, position); return true; }
+      if (v.cargo && anchor) { if (!this.robots.cargoFallback(v, position)) this.characters.cargoFallback(v, position); return true; }
       return false;
     }
     if (anchor) {
@@ -149,6 +158,7 @@ export class AssetRenderer {
     this.image(this.cargoImages, v.id, asset, (position.x + 0.5) * C.tile + 7, (position.y + 0.5) * C.tile - (this.workerImages.has(v.id) ? 24 : 6), 12, 12, 6);
     return true;
   }
+  conveyor(id:number,x:number,y:number,direction:Direction,inputs:readonly Direction[]):boolean { return this.conveyors.belt(id,x,y,direction,inputs); }
   logistic(layer:'belt'|'arm'|'item',id:number,asset:AssetId,x:number,y:number,width:number,height:number,rotation=0,originY=.5,flip=false):boolean {
     const map=this.logisticsImages[layer];
     if(!this.exists(asset)){this.remove(map,id);return false;}
@@ -157,7 +167,8 @@ export class AssetRenderer {
     const view=this.scene.cameras.main.worldView;image.setVisible(x>=view.x-64&&x<=view.right+64&&y>=view.y-64&&y<=view.bottom+64);
     return true;
   }
-  syncLogistics(belts:ReadonlySet<number>,arms:ReadonlySet<number>,items:ReadonlySet<number>):void {
+  syncLogistics(belts:ReadonlySet<number>,arms:ReadonlySet<number>,items:ReadonlySet<number>,elapsed=0):void {
+    this.conveyors.sync(belts,elapsed);
     const view=this.scene.cameras.main.worldView;for(const image of this.logisticsImages.belt.values())image.setVisible(image.x>=view.x-64&&image.x<=view.right+64&&image.y>=view.y-64&&image.y<=view.bottom+64);
     for(const [map,ids] of [[this.logisticsImages.belt,belts],[this.logisticsImages.arm,arms],[this.logisticsImages.item,items]] as const)for(const id of map.keys())if(!ids.has(id))this.remove(map,id);
   }
@@ -165,12 +176,15 @@ export class AssetRenderer {
     const buildings = new Set(sites.map(b => b.id)), people = new Set(workers.map(v => v.id));
     for (const id of this.buildingImages.keys()) if (!buildings.has(id)) this.remove(this.buildingImages, id);
     this.characters.sync(people);
+    this.robots.sync(people);
     for (const images of [this.workerImages, this.cargoImages]) for (const id of images.keys()) if (!people.has(id)) this.remove(images, id);
   }
   private remove(images: Map<number, WorkerImage>, id: number): void { images.get(id)?.destroy(); images.delete(id); }
   reset(): void {
     this.characters.reset();
+    this.robots.reset();
+    this.conveyors.reset();
     for (const images of [this.buildingImages, this.workerImages, this.cargoImages,...Object.values(this.logisticsImages)]) { for (const image of images.values()) image.destroy(); images.clear(); }
   }
-  private destroy(): void { this.reset(); this.clearTerrain(); this.characters.destroy(); }
+  private destroy(): void { this.reset(); this.clearTerrain(); this.characters.destroy(); this.robots.destroy(); }
 }

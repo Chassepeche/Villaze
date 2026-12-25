@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "frameSize": 128,
+  "clips": {
+    "straight": {
+      "file": "straight.png",
+      "frames": 7,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    "corner": {
+      "file": "corner.png",
+      "frames": 9,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    }
+  }
+}

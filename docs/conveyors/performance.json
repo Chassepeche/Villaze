@@ -1,0 +1,11 @@
+{
+  "count": 600,
+  "animations": 2,
+  "sameSprites": true,
+  "texturesStable": true,
+  "timers": 0,
+  "medianDrawMs": 0.10000002384185791,
+  "p95DrawMs": 0.2999999523162842,
+  "medianFrameMs": 81.09999996423721,
+  "p95FrameMs": 124.39999997615814
+}

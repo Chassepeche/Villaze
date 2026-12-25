@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "robot",
+  "motion": "hover",
+  "frameSize": 48,
+  "displaySize": 32,
+  "idle": {
+    "file": "idle.png",
+    "orientations": [
+      "south",
+      "east",
+      "north",
+      "west"
+    ]
+  },
+  "anchor": {
+    "x": 23.0,
+    "y": 44
+  },
+  "hover": {
+    "height": 3,
+    "amplitude": 1.25,
+    "periodSeconds": 2.4
+  },
+  "shadow": {
+    "width": 12,
+    "height": 4,
+    "alpha": 0.22
+  }
+}

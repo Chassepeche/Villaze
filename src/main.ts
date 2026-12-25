@@ -68,7 +68,7 @@ function refresh(): void {
   const hungry=simulation.humans.filter(v=>v.food?.hungryFor!==null&&v.food?.hungryFor!==undefined);
   setText(document.querySelector('#famine')!, hungry.length ? `Pénurie de blé — ${hungry.length} humain(s) affamé(s). Décès possible dans ${Math.max(0,Math.ceil(C.famineGrace-s.famineClock))} s. Pertes : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer, ${s.lostCargo.gold??0} minerai d’or.` : (s.lostCargo.wheat+s.lostCargo.iron+(s.lostCargo.gold??0)?`Pertes de famine : ${s.lostCargo.wheat} blé, ${s.lostCargo.iron} fer, ${s.lostCargo.gold??0} minerai d’or.`:''));
   document.querySelector('#cancel')!.toggleAttribute('hidden', !buildType);
-  setText(document.querySelector('#placement-help')!, buildType==='conveyor'?`Glisser pour tracer. R : orientation ${DIRECTION_NAMES[constructionDirection]}. Bouton droit ou flèches : caméra.`:buildType==='inserter'?`Cliquer pour placer. R : sortie ${DIRECTION_NAMES[constructionDirection]}.`:buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : 'Cliquer sur un bâtiment pour le sélectionner.');
+  setText(document.querySelector('#placement-help')!, buildType==='conveyor'?`Glisser pour tracer. R : orientation ${DIRECTION_NAMES[constructionDirection]}. Bouton droit ou flèches : caméra.`:buildType==='inserter'?`Cliquer pour placer. R : sortie ${DIRECTION_NAMES[constructionDirection]}.`:buildType ? 'Cliquer pour placer. Vert : valide ; rouge : impossible.' : simulation.robots.some(v=>v.id===selected)?'Robot sélectionné : clic droit pour commander ; glisser droit ou flèches pour la caméra.':'Cliquer sur un bâtiment ou un robot pour le sélectionner.');
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b => { const pressed = String(b.dataset.build === buildType); if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed); });
   const html=selectionPanel(simulation,selected,demolitionReview===selected)+(scene.hasPreviousView?'<button id="return-view">Revenir au cadrage précédent</button>':'');
   const destinationInput=selection.querySelector<HTMLSelectElement>('#destination');
@@ -134,6 +134,7 @@ app.addEventListener('click', event => {
     case 'center-destination':{const input=selection.querySelector<HTMLSelectElement>('#destination');if(input)scene.centerDestination(Number(input.value));refresh();break;}
     case 'return-view':scene.returnView();refresh();break;
     case 'rotate-arm':if(selected!==null)changed(simulation.rotateArm(selected)??'Orientation modifiée.');break;
+    case 'robot-auto': if(selected!==null&&simulation.automateRobot(selected))changed('Robot rendu au mode automatique.'); break;
     case 'rescue': changed(simulation.rescue() ?? 'Robot de secours récupéré.'); break;
     case 'spawn': changed(simulation.spawn() ?? 'Un villageois rejoint le village.'); break;
     case 'assign': if (selected !== null) changed(simulation.assign(selected) ? 'Villageois affecté.' : 'Affectation impossible.'); break;

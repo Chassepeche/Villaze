@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
 import { CONFIG as C } from './config';
-import { adjacent, cellKey, DIRECTIONS, itemPosition, opposite, type Direction } from './automation';
+import { adjacent, DIRECTIONS, itemPosition, opposite, type Direction } from './automation';
 import type { Point, Simulation } from './model';
 import type { AssetRenderer } from './asset-renderer';
-import type { AssetId } from './asset-catalog';
 export class LogisticsRenderer {
   private chunks=new Map<number,Phaser.GameObjects.Graphics>();
   private moving:Phaser.GameObjects.Graphics;
@@ -22,7 +21,7 @@ export class LogisticsRenderer {
     for(const b of this.simulation.state.buildings)if(b.arm){this.armsPrevious.set(b.id,b.arm.progress);if(b.arm.item)this.previous.set(b.arm.item.id,this.armPoint(b,b.arm.progress));}
   }
   reset():void {this.previous.clear();this.armsPrevious.clear();this.revision=-1;this.state=null;}
-  draw(alpha:number,selected:number|null):void {
+  draw(alpha:number,selected:number|null,elapsed=0):void {
     const s=this.simulation.state,view=this.scene.cameras.main.worldView;
     if(this.state!==s||this.revision!==this.simulation.topologyRevision){
       this.state=s;this.revision=this.simulation.topologyRevision;
@@ -33,13 +32,8 @@ export class LogisticsRenderer {
         if(!g){g=this.scene.add.graphics().setDepth(1.8);this.chunks.set(key,g);}
         const x=belt.x*C.tile,y=belt.y*C.tile,inputs:Direction[]=[];
         for(let d=0;d<4;d++){const other=this.simulation.beltAt(adjacent(belt,d as Direction));if(other&&other.direction===opposite(d as Direction))inputs.push(d as Direction);}
-        const corner=inputs.length===1&&inputs[0]!==opposite(belt.direction);
-        const asset:AssetId=inputs.length>1?'conveyorMerge':corner?'conveyorCorner':'conveyorStraight';
-        const sprite=this.assets.logistic('belt',belt.id,asset,x+16,y+16,32,32,belt.direction*Math.PI/2, .5,corner&&((inputs[0]-belt.direction+4)%4===1));
+        const sprite=this.assets.conveyor(belt.id,x+C.tile/2,y+C.tile/2,belt.direction,inputs);
         if(!sprite)g.fillStyle(0x887f62).fillRect(x+3,y+3,26,26);
-        const out=DIRECTIONS[belt.direction],side={x:-out.y,y:out.x};
-        g.lineStyle(2,0x263e35).lineBetween(x+16-out.x*7,y+16-out.y*7,x+16+out.x*8,y+16+out.y*8);
-        g.fillStyle(0x263e35).fillTriangle(x+16+out.x*11,y+16+out.y*11,x+16+out.x*4+side.x*4,y+16+out.y*4+side.y*4,x+16+out.x*4-side.x*4,y+16+out.y*4-side.y*4);
       }
     }
     for(const [key,g] of this.chunks){const x=(key%7)*512,y=Math.floor(key/7)*512;g.setVisible(view.right>=x&&view.bottom>=y&&view.x<=x+512&&view.y<=y+512);}
@@ -61,6 +55,6 @@ export class LogisticsRenderer {
       if(b.arm.item)item(b.arm.item.id,b.arm.item.resource,this.armPoint(b,arm.progress));
       if(b.id===selected){const input=adjacent(b,opposite(arm.direction)),out=adjacent(b,arm.direction);g.lineStyle(2,0x448749).strokeRect(input.x*32+5,input.y*32+5,22,22);g.lineStyle(2,0x426e9b).strokeRect(out.x*32+5,out.y*32+5,22,22);}
     }
-    this.assets.syncLogistics(new Set(s.conveyors.map(b=>b.id)),armIds,itemIds);
+    this.assets.syncLogistics(new Set(s.conveyors.map(b=>b.id)),armIds,itemIds,elapsed);
   }
 }

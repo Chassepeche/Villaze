@@ -1,0 +1,55 @@
+{
+  "build": "passed",
+  "unit": {
+    "files": 22,
+    "passed": 212
+  },
+  "python": {
+    "passed": 5
+  },
+  "chromium": {
+    "uniqueScenariosPassed": 59,
+    "batches": [
+      {
+        "files": [
+          "assets",
+          "automation",
+          "characters",
+          "conveyors"
+        ],
+        "passed": 21
+      },
+      {
+        "files": [
+          "game",
+          "houses"
+        ],
+        "passed": 13
+      },
+      {
+        "files": [
+          "interface"
+        ],
+        "passed": 3
+      },
+      {
+        "files": [
+          "maintenance",
+          "mining-v044",
+          "qol",
+          "robot-control",
+          "terrain"
+        ],
+        "passed": 22
+      }
+    ],
+    "additionalFirstHumanRenderCheck": "passed"
+  },
+  "balance": {
+    "beforeSeconds": 85.6,
+    "automaticAfterSeconds": 85.6,
+    "directSeconds": 47.2,
+    "reductionPercent": 44.9
+  },
+  "warning": "Vite: bundle Phaser > 500 kB"
+}

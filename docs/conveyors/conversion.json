@@ -1,0 +1,51 @@
+{
+  "clips": {
+    "straight": {
+      "source": "A_single_modular_industrial_co_Continuous_seamless_looping_animation_of_an_indus.gif",
+      "sha256": "1727b62b762bbb9c60dde2b67bc92469f1bb5528efc863ffc6ed69c0c5f1db15",
+      "dimensions": [
+        128,
+        128
+      ],
+      "frames": 7,
+      "durationMs": 1050,
+      "alphaValues": [
+        0,
+        255
+      ],
+      "inverseAffine": [
+        0.984375,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "nativeFlow": "west -> east"
+    },
+    "corner": {
+      "source": "A_single_modular_industrial_co_Continuous_seamless_looping_animation_of_a_90-deg(1).gif",
+      "sha256": "a65664814a215a4c36c7a174131a6aa6bce5306b066d9bdcebe086659e699d16",
+      "dimensions": [
+        128,
+        128
+      ],
+      "frames": 9,
+      "durationMs": 1350,
+      "alphaValues": [
+        0,
+        255
+      ],
+      "inverseAffine": [
+        0.8857142857142857,
+        0,
+        36.31428571428572,
+        0,
+        1,
+        26
+      ],
+      "nativeFlow": "west -> north"
+    }
+  },
+  "sourcesUnchanged": true
+}

@@ -130,7 +130,12 @@ export class VillageScene extends Phaser.Scene {
         this.trace=extendTrace(this.trace,this.tileAt(p));const cost=this.simulation.linePlan(this.trace,this.hooks.toolDirection()).cost;
         const error=this.simulation.buildConveyors(this.trace,this.hooks.toolDirection());this.cancelTrace();this.hooks.changed(error??`Convoyeurs construits : ${cost} fer.`);return;
       }
-      const click=this.drag&&!this.drag.moved&&p.button===0;this.drag=null;if(!click)return;
+      const shortClick=!!this.drag&&!this.drag.moved;this.drag=null;
+      if(shortClick&&p.button===2&&!this.hooks.buildType()&&this.selected!==null&&this.simulation.robots.some(v=>v.id===this.selected)){
+        const error=this.simulation.commandRobot(this.selected,this.tileAt(p));
+        this.hooks.changed(error??'Commande directe du robot.');return;
+      }
+      if(!shortClick||p.button!==0)return;
       const point=this.cameras.main.getWorldPoint(p.x,p.y),tile=this.tileAt(p),type=this.hooks.buildType();
       if(type&&type!=='conveyor')this.hooks.changed(this.simulation.build(type,tile.x,tile.y,this.hooks.toolDirection(),this.hooks.toolFilter())??`${C.buildings[type].name} construit.`);
       else{
@@ -220,7 +225,7 @@ export class VillageScene extends Phaser.Scene {
         if (!sprite && b.type === 'house') g.fillStyle(0x736b60).fillRect(x + 25, y + 27, 14, 20);
       }
     }
-    this.logistics.draw(this.accumulator/C.step,this.selected);
+    this.logistics.draw(this.accumulator/C.step,this.selected,elapsed);
     this.inspectionClock+=elapsed;
     const belt=this.simulation.state.conveyors.find(b=>b.id===this.selected);
     if(belt&&(this.inspectedId!==this.selected||this.inspectionClock>=.25||this.inspectionRevision!==this.simulation.topologyRevision)){
@@ -231,6 +236,15 @@ export class VillageScene extends Phaser.Scene {
     if(!destination)this.highlightedWarehouse=null;
     this.interactions.destination(destination);
     const g = this.drawing; g.clear();
+    const controlled=this.simulation.robots.find(v=>v.id===this.selected&&v.robotCommand);
+    if(controlled?.robotCommand){
+      const command=controlled.robotCommand,site=command.kind==='work'?this.simulation.worksite(command.siteId):undefined;
+      const target=command.kind==='move'?command.target:site?{x:site.x+(C.buildings[site.type].width-1)/2,y:site.y+(C.buildings[site.type].height-1)/2}:undefined;
+      if(target){const x=(target.x+.5)*C.tile,y=(target.y+.5)*C.tile;
+        g.lineStyle(1.5,this.selectionColor,.85).strokeRect(x-11,y-11,22,22);
+        g.lineBetween(x-4,y,x+4,y).lineBetween(x,y-4,x,y+4);
+      }
+    }
     this.assets.beginWorkersFrame();
     for (const v of this.simulation.state.villagers) {
       const position = this.workerPosition(v);

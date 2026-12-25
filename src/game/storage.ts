@@ -106,6 +106,14 @@ export function decodeSave(raw: string, houseVariants: readonly string[] = [DEFA
     for (const v of s.villagers) {
       if (!v || !['human', 'robot'].includes(v.kind) || !integer(v.id) || ids.has(v.id) || !finite(v.x) || !finite(v.y) || v.x >= C.mapSize || v.y >= C.mapSize || !['idle', 'outbound', 'working', 'returning'].includes(v.phase)) return null;
       ids.add(v.id);
+      if(v.robotCommand!==undefined){
+        const command=v.robotCommand;
+        if(v.kind!=='robot'||!command||typeof command!=='object'||!['move','work'].includes(command.kind))return null;
+        if(command.automaticSiteId!==null&&!Number.isSafeInteger(command.automaticSiteId))return null;
+        if(command.kind==='move'){
+          if(!command.target||!inMap(command.target)||v.fieldId!==null||v.phase!=='idle')return null;
+        }else if(!Number.isSafeInteger(command.siteId)||v.fieldId!==command.siteId)return null;
+      }
       if(v.kind==='robot'){if(v.food!==null)return null;}
       else{
         const f=v.food;

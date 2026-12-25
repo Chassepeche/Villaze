@@ -1,0 +1,38 @@
+{
+  "build": "passed",
+  "unit": {
+    "files": 23,
+    "passed": 222
+  },
+  "python": {
+    "passed": 7
+  },
+  "chromium": {
+    "uniqueScenariosPassed": 63,
+    "existingScenariosPassed": 59,
+    "newDroneScenariosPassed": 4,
+    "existingBatches": [
+      21,
+      13,
+      3,
+      22
+    ],
+    "zooms": [
+      0.2,
+      0.5,
+      1,
+      1.5,
+      2,
+      3
+    ]
+  },
+  "integrity": {
+    "archiveUnchanged": true,
+    "humanAssetsUnchanged": true,
+    "originalPngBytesPreserved": true,
+    "sheetRgbaPixelsExact": true,
+    "archiveSha256": "0bd97b9563a30eaa03acda563ef1166a3bd7aead2fe970d5aa2640ddbfb85ab8"
+  },
+  "warning": "Vite: bundle Phaser > 500 kB",
+  "commitOrPushPerformed": false
+}

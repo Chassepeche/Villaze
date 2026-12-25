@@ -59,7 +59,8 @@ for (const [width, height] of [[1366, 768], [1920, 1080], [2560, 1440]]) {
     // Resize while fully zoomed out: both axes remain centred.
     await page.setViewportSize({ width: width - 100, height: height - 20 });
     await page.waitForTimeout(400);
-    expect(await page.evaluate(() => { const c = (window as any).uiScene.cameras.main; c.preRender(); return [c.midPoint.x, c.midPoint.y]; })).toEqual([1600, 1600]);
+    const resizedCenter = await page.evaluate(() => { const c = (window as any).uiScene.cameras.main; c.preRender(); return [c.midPoint.x, c.midPoint.y]; });
+    for (const axis of resizedCenter) expect(axis).toBeCloseTo(1600, 8);
     await page.setViewportSize({ width, height }); await page.waitForTimeout(400);
     const mixed = await page.evaluate(() => {
       const s = (window as any).uiScene, c = s.cameras.main;

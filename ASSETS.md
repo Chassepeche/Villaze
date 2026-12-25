@@ -188,3 +188,11 @@ Les convoyeurs et le socle tournent autour du centre : 0° pour le nord, 90° po
 Le bras mobile tourne autour de son pivot inférieur, posé au centre du socle. Sa pointe décrit réellement la prise derrière le socle, le dépôt devant puis le retour. Le jeu effectue cette rotation continue : aucune animation dessinée supplémentaire n’est requise. Les cadres verts et bleus indiquent respectivement les cases d’entrée et de sortie pendant le placement et la sélection.
 
 Pour vérifier un ajout : déposer les PNG, recharger le jeu en développement (ou recompiler après un ajout pour une compilation locale), construire le type concerné et observer plusieurs orientations. Un jeu partiellement équipé conserve automatiquement les formes provisoires pour chaque élément manquant. Les proportions originales sont respectées, le filtrage reste nearest-neighbor et aucun fichier fourni n’est redimensionné ni réécrit.
+
+### Convoyeurs animés (GIF tapis)
+
+Les deux GIF locaux de `Villaze-sources/tapis` sont convertis sans modification des sources dans `public/assets/logistics/conveyors/`. Conversion : `python3 scripts/convert-conveyors.py` (Pillow, sans sudo). Métadonnées de frames et durées générées automatiquement. Cadrage fixe pour les raccords, NEAREST, aucune stabilisation des bordures du virage. Documentation, empreintes, planches et captures Chromium : [docs/conveyors/README.md](docs/conveyors/README.md).
+
+### Drone robot : rotations Idle
+
+Source locale : `Villaze-sources/characters/A_small_autonomous_hover-Idle.zip`, conservée intacte. Quatre PNG RGBA 48 × 48 (sud, est, nord, ouest), une frame par vue, aucun clip temporel. Copies exactes et spritesheet dans `public/assets/characters/robot/`. Import reproductible : `python3 scripts/import-robot.py`. Le renderer dédié utilise NEAREST, un ancrage fixe, une faible lévitation visuelle et une ombre au sol ; les humains restent inchangés. [Détails et captures](docs/robot-sprite/README.md).

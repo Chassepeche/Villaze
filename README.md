@@ -49,11 +49,15 @@ Les réglages et le catalogue sont dans `src/game/terrain-catalog.ts`, la géné
 
 La carte mesure 100 × 100 cases de 32 pixels. Déplacer la caméra avec les flèches ou par glissement ; pendant la construction, utiliser le bouton droit. La molette zoome de 0,2× à 3× autour du curseur, sans agrandir l’interface. Cliquer sur un bâtiment, gisement, convoyeur ou travailleur pour consulter ses actions. Le quadrillage est masqué par défaut ; toute préférence explicitement enregistrée est conservée. Un placement le rend temporairement visible. Échap ou Annuler quitte un outil. Les entrepôts conservent leur numéro et leurs coordonnées dans les listes de destinations.
 
+Pour contrôler le robot : le sélectionner par clic gauche, puis cliquer droit sur une case libre pour le déplacer ou sur un champ/gisement/machine pour lui donner une tâche compatible. Le glisser droit garde le contrôle de la caméra. Un nouvel ordre remplace le précédent ; le bouton « Revenir au mode automatique » l’annule et reprend l’ancienne affectation si elle reste disponible. Échap désélectionne sans interrompre le travail. Le marqueur indique la cible de la commande.
+
+La récolte et l’extraction sous commande directe bénéficient de ×2,5 (`CONFIG.robot.directWorkMultiplier`). Les tâches de production répètent le cycle travail/livraison jusqu’à annulation. Une nouvelle tâche conserve et livre d’abord toute cargaison déjà transportée ; un ordre de déplacement peut interrompre cette livraison sans perdre la cargaison. Les machines gardent leur cadence et les stocks, réservations alimentaires, capacités et livraisons restent physiques.
+
 Pour les convoyeurs : choisir l’outil, maintenir le bouton gauche, tracer puis relâcher pour construire. Les cases intermédiaires sont complétées automatiquement, même lors d’un déplacement rapide. Revenir sur le tracé le raccourcit. Les flèches indiquent la sortie, le coût total s’affiche avant validation, le vert et le rouge indiquent la validité. Un tracé invalide ou trop cher n’entraîne aucune dépense. Échap ou sortir du canevas annule un tracé en cours. Une jonction conserve la sortie du convoyeur déjà présent. Pour fermer une boucle, tracer les segments puis raccorder le dernier au premier par un second tracé. R tourne l’orientation du bras à construire et celle d’un convoyeur isolé ; une ligne suit son tracé.
 
 ## Début de partie et économie conservée
 
-Une nouvelle partie commence avec un robot, aucun humain, un hôtel de ville, 200 or, 4 blés et aucun fer. Construire un champ puis y affecter le robot permet d’obtenir le premier recrutement en environ deux minutes. Le capital initial permet de construire sans attendre d’impôts. Les robots ne mangent pas, ne paient pas d’impôts et n’utilisent pas de logement humain. Les humains ont les mêmes capacités de travail et nécessitent nourriture et logement.
+Une nouvelle partie commence avec un robot, aucun humain, un hôtel de ville, 200 or, 4 blés et aucun fer. Avec un champ en (23, 19), le premier recrutement est disponible après 85,6 s en affectation automatique ou 47,2 s sous commande directe (mesures de simulation, trajet et livraison inclus). Le capital initial permet de construire sans attendre d’impôts. Les robots ne mangent pas, ne paient pas d’impôts et n’utilisent pas de logement humain. Les humains conservent leur cadence de travail et nécessitent nourriture et logement. Ils assurent les tâches en parallèle ; le robot initial reste unique.
 
 Les recrutements manuels et automatiques créent des humains pour 12 blés fixes, à condition d’avoir une place libre et aucun humain affamé. Seul le blé non réservé de l’hôtel de ville peut financer le recrutement. Une maison ajoute quatre places. Tous les coûts restent fixes, indépendamment de la population et du nombre de bâtiments.
 
@@ -62,15 +66,15 @@ Les recrutements manuels et automatiques créent des humains pour 12 blés fixes
 | Maison / champ | 40 or / 25 or, inchangés |
 | Entrepôt | 50 or, capacité partagée 40, inchangés |
 | Foreuse | 100 or + 20 fer ; 1 fer/s ; stockage 20, inchangés |
-| Récolte manuelle | 1 blé / 8 s, deux travailleurs maximum, inchangés |
-| Extraction manuelle | 1 fer / 4 s, inchangée |
+| Récolte (cadence de base) | 1 blé / 8 s, deux travailleurs maximum, inchangés |
+| Extraction (cadence de base) | 1 fer / 4 s, inchangée |
 | Impôts | 1 or / humain / 20 s, inchangés |
 | Recrutement / accueil automatique | 12 blés / 60 s, inchangés |
 | Nourriture / grâce de famine | 1 blé / humain / 30 s ; 90 s, désormais individuels et physiques |
 | Transport par travailleur | Jusqu’à 5 ressources par trajet, inchangé |
 | Secours à population totale nulle | Un robot gratuit après 60 s, inchangé |
 
-Le temps de déplacement s’ajoute toujours au travail. Toutes les valeurs figurent dans `src/game/config.ts`.
+Le temps de déplacement s’ajoute toujours au travail. Toutes les valeurs figurent dans `src/game/config.ts`. Le bonus du robot en commande directe est distinct de ces cadences de base. Voir [le rapport du contrôle du robot](REPORT_ROBOT_CONTROL.md).
 
 ## Fer, machines et transport humain
 

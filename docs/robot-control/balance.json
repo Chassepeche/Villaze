@@ -1,0 +1,86 @@
+{
+  "step": 0.1,
+  "multiplier": 2.5,
+  "field": {
+    "x": 23,
+    "y": 19
+  },
+  "birthFood": 12,
+  "startingWheat": 4,
+  "results": [
+    {
+      "seed": 1,
+      "automatic": {
+        "seconds": 85.6,
+        "deliveredWheat": 12
+      },
+      "direct": {
+        "seconds": 47.2,
+        "deliveredWheat": 12
+      },
+      "reductionPercent": 44.9
+    },
+    {
+      "seed": 17,
+      "automatic": {
+        "seconds": 85.6,
+        "deliveredWheat": 12
+      },
+      "direct": {
+        "seconds": 47.2,
+        "deliveredWheat": 12
+      },
+      "reductionPercent": 44.9
+    },
+    {
+      "seed": 42,
+      "automatic": {
+        "seconds": 85.6,
+        "deliveredWheat": 12
+      },
+      "direct": {
+        "seconds": 47.2,
+        "deliveredWheat": 12
+      },
+      "reductionPercent": 44.9
+    },
+    {
+      "seed": 2026,
+      "automatic": {
+        "seconds": 85.6,
+        "deliveredWheat": 12
+      },
+      "direct": {
+        "seconds": 47.2,
+        "deliveredWheat": 12
+      },
+      "reductionPercent": 44.9
+    }
+  ],
+  "originalModel": {
+    "gitCommit": "9891131fcb02c81e96d35652624ceb7c76d16749",
+    "path": "src/game/model.ts",
+    "measurements": [
+      {
+        "seed": 1,
+        "seconds": 85.6,
+        "wheat": 12
+      },
+      {
+        "seed": 17,
+        "seconds": 85.6,
+        "wheat": 12
+      },
+      {
+        "seed": 42,
+        "seconds": 85.6,
+        "wheat": 12
+      },
+      {
+        "seed": 2026,
+        "seconds": 85.6,
+        "wheat": 12
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "logicalStateUnchanged": true,
+  "selectionIndependentOfHover": true,
+  "shadowDepth": 1.7,
+  "spriteDepth": 4,
+  "frames": 4,
+  "canvas": [
+    48,
+    48
+  ],
+  "display": [
+    32,
+    32
+  ],
+  "timers": 0
+}

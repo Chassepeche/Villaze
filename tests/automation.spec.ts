@@ -75,9 +75,9 @@ test('sprites logistiques facultatifs : chargement, rotations et ressources visi
   '/assets/logistics/conveyor-straight.png':[32,32],'/assets/logistics/conveyor-corner.png':[32,32],'/assets/resources/wheat.png':[16,16],
  };
  await page.route('**/src/game/asset-renderer.ts*',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace(/const files = [\s\S]*?;\n/,`const files = new Set(${JSON.stringify(Object.keys(images))});\n`)});});
- await page.route(/\/assets\/.*\.png$/,async route=>{const size=images[new URL(route.request().url()).pathname];if(!size){await route.abort();return;}await route.fulfill({contentType:'image/png',body:solidPng(size[0],size[1],[160,140,60,255])});});
+ await page.route(/\/assets\/.*\.png$/,async route=>{const path=new URL(route.request().url()).pathname;if(path.startsWith('/assets/logistics/conveyors/')){await route.continue();return;}const size=images[path];if(!size){await route.abort();return;}await route.fulfill({contentType:'image/png',body:solidPng(size[0],size[1],[160,140,60,255])});});
  await start(page,s.state,true);await advance(page,2600);
- const result=await page.evaluate(([machineId,armId])=>{const a=(window as any).v04.assets,m=a.buildingImages.get(machineId),base=a.buildingImages.get(armId);return {machine:[m.displayWidth,m.displayHeight],rotation:base.rotation,belts:a.logisticsImages.belt.size,arms:a.logisticsImages.arm.size,items:a.logisticsImages.item.size,nearest:m.texture.source[0].scaleMode};},[harvester.id,arm.id]);
+ const result=await page.evaluate(([machineId,armId])=>{const a=(window as any).v04.assets,m=a.buildingImages.get(machineId),base=a.buildingImages.get(armId);return {machine:[m.displayWidth,m.displayHeight],rotation:base.rotation,belts:a.conveyors.views.size,arms:a.logisticsImages.arm.size,items:a.logisticsImages.item.size,nearest:m.texture.source[0].scaleMode};},[harvester.id,arm.id]);
  expect(result).toEqual({machine:[96,64],rotation:-Math.PI,belts:3,arms:1,items:1,nearest:1});
  await page.screenshot({path:'test-results/v04-optional-assets.png'});
 });
